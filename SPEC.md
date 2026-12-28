@@ -26,6 +26,27 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 ### Start screen
 - A **Play** button that enables sound and enters fullscreen where the device supports it.
 - Settings: language and volume.
+- An **Other instances** box (see below).
+
+### Other instances
+AdamSmash can be hosted by other people, for example with different themes. The start screen lists the known instances in a box below the Play button.
+
+Each instance shows:
+
+| Field | Required | Content |
+|---|---|---|
+| `url` | Yes | Address of the instance, `https://` only |
+| `themes` | Yes | List of themes, for example space, chess, parrots |
+| `note` | No | Note from the person who runs the instance |
+| `adminNote` | No | Note from the AdamSmash administrator, visibly labelled as such |
+
+- The list is stored in `instances.json` in the repository. Only the administrator edits it; there is no form or backend.
+- `themes`, `note` and `adminNote` can be given in Czech and English. If a translation is missing, the available text is shown.
+- All values are displayed as plain text, never as HTML.
+- Links open in a new tab with `rel="noopener noreferrer"`.
+- Below the list, an **Add your instance** link opens an email to the administrator (`mailto:`). The subject and body are pre-filled in the current language, with fields for the URL, themes and note. The address is also shown as text, for devices without an email app.
+- The administrator checks each instance before adding it, because the page is meant for small children.
+- The box is collapsed by default, so a child is less likely to tap a link. If the list is empty, only the **Add your instance** link is shown.
 
 ### Response to input
 
@@ -122,7 +143,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 ## 5. Child safety
 - No rapid flashing: at most 3 flashes per second.
 - The system's reduced motion setting is respected.
-- No links are shown during the game.
+- No links are shown during the game. Links to other instances appear only on the start screen, in a collapsed box.
 - Chrome and Edge on desktop: the Keyboard Lock API is used in fullscreen. System shortcuts cannot be blocked in other browsers.
 - Mobile: the help text for parents recommends app pinning (Android) or Guided Access (iOS).
 
@@ -153,6 +174,7 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 - [ ] Every key press and touch produces a visible response.
 - [ ] The game works on desktop and mobile, in portrait and landscape.
 - [ ] Switching the language changes both the texts and the voice.
+- [ ] The start screen lists the instances from `instances.json`, and the email link opens a pre-filled message.
 - [ ] The website can be added to the home screen on Android and iOS, and launches without the browser toolbar.
 - [ ] After the first complete load, the game starts and plays without an internet connection.
 - [ ] Random key mashing does not exit the game, except for the limitations listed in sections 2 and 5.
@@ -175,3 +197,4 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 
 ## 10. Open questions
 1. Where will the voice come from: our own recordings or generated speech?
+2. Which contact address will receive requests to add an instance? Possibly one on a dedicated domain. It is a single configuration value; until it is set, the **Add your instance** link is hidden.

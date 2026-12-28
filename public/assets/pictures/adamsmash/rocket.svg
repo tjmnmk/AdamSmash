@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <path id="body" d="M100 14 C138 44 146 94 134 146 L66 146 C54 94 62 44 100 14Z"/>
+    <path id="fins" d="M62 98 C40 112 32 134 36 162 L68 144Z M138 98 C160 112 168 134 164 162 L132 144Z"/>
+    <path id="flame" d="M76 146 C74 168 90 172 100 190 C110 172 126 168 124 146Z"/>
+    <clipPath id="inside"><use href="#body"/></clipPath>
+  </defs>
+  <g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round">
+    <use href="#flame"/><use href="#fins"/><use href="#body"/>
+  </g>
+  <g stroke="#2b2350" stroke-width="5" stroke-linejoin="round">
+    <use href="#flame" fill="#ff9f2e"/>
+    <use href="#fins" fill="#ff5a5f"/>
+    <use href="#body" fill="#f4f1ff"/>
+  </g>
+  <path d="M89 149 C89 160 96 163 100 172 C104 163 111 160 111 149Z" fill="#ffe14d"/>
+  <g clip-path="url(#inside)" stroke="#2b2350" stroke-width="5">
+    <path d="M50 0 H150 V46 Q100 58 50 46Z" fill="#ff5a5f"/>
+    <path d="M50 128 H150 V150 H50Z" fill="#ffc93c"/>
+  </g>
+  <use href="#body" fill="none" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="100" cy="90" r="28" fill="#9be3ff" stroke="#2b2350" stroke-width="5"/>
+  <g fill="#2b2350"><ellipse cx="90" cy="86" rx="5" ry="7"/><ellipse cx="110" cy="86" rx="5" ry="7"/></g>
+  <g fill="#fff"><circle cx="91.500" cy="83" r="2.200"/><circle cx="111.500" cy="83" r="2.200"/></g>
+  <path d="M91 99 Q100 108 109 99" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+</svg>

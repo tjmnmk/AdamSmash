@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><path id="m" d="M128 20A82 82 0 1 0 178 134A66 66 0 0 1 128 20Z"/></defs>
+  <use href="#m" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  <use href="#m" fill="#ffe14d" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#f2bf34"><circle cx="78" cy="42" r="8"/><circle cx="58" cy="146" r="10"/><circle cx="112" cy="162" r="8"/><circle cx="36" cy="82" r="6"/></g>
+  <g transform="translate(75 92) scale(.85)"><g fill="#ff8fab" opacity=".8"><ellipse cx="-34" cy="16" rx="8" ry="5.500"/><ellipse cx="34" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><path id="r" d="M100 12L118 36L144 24L149 51L176 56L164 82L188 100L164 118L176 144L149 149L144 176L118 164L100 188L82 164L56 176L51 149L24 144L36 118L12 100L36 82L24 56L51 51L56 24L82 36Z"/></defs>
+  <use href="#r" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  <use href="#r" fill="#ff9f2e" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="100" cy="100" r="58" fill="#ffe14d" stroke="#2b2350" stroke-width="5"/>
+  <g transform="translate(100 90)"><g fill="#ff8fab" opacity=".8"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

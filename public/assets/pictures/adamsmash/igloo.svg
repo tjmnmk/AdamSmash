@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><path id="b" d="M14 164C14 84 54 36 100 36C146 36 186 84 186 164Z"/><clipPath id="c"><use href="#b"/></clipPath></defs>
+  <use href="#b" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/><use href="#b" fill="#d3efff"/>
+  <g clip-path="url(#c)" fill="none" stroke="#8cc4ea" stroke-width="4"><path d="M0 126H200M0 60H200M100 30V60M56 126V166M144 126V166M34 96V126M166 96V126M20 96H60M140 96H180"/></g>
+  <use href="#b" fill="none" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M68 164V146C68 112 132 112 132 146V164Z" fill="#3f6cb8" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+  <g transform="translate(100 82)"><g fill="#ff8fab" opacity=".8"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

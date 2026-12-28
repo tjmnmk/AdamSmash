@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><clipPath id="c"><circle cx="100" cy="100" r="80"/></clipPath></defs>
+  <circle cx="100" cy="100" r="88" fill="#fff"/>
+  <circle cx="100" cy="100" r="80" fill="#c08bff"/>
+  <g clip-path="url(#c)">
+    <path d="M0 40Q50 60 100 36T200 40V0H0Z" fill="#a868f5"/>
+    <path d="M0 158Q50 140 100 160T200 150V200H0Z" fill="#a868f5"/>
+    <g fill="#ffd34d"><circle cx="38" cy="122" r="7"/><circle cx="164" cy="116" r="9"/><circle cx="142" cy="138" r="5"/></g>
+  </g>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#2b2350" stroke-width="5"/>
+  <g transform="translate(100 76)"><g fill="#ff8fab" opacity=".9"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

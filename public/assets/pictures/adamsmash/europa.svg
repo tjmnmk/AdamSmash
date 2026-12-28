@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><clipPath id="c"><circle cx="100" cy="100" r="80"/></clipPath></defs>
+  <circle cx="100" cy="100" r="88" fill="#fff"/>
+  <circle cx="100" cy="100" r="80" fill="#e6f4fc"/>
+  <g clip-path="url(#c)">
+    <g fill="#c3e2f4"><path d="M10 20H92L70 44L30 58L10 90Z"/><path d="M190 96L160 118L170 146L128 190H190Z"/><path d="M20 126L52 138L62 190H20Z"/></g>
+    <g fill="none" stroke="#d08f78" stroke-linecap="round" stroke-linejoin="round"><path d="M22 122L50 130L72 152L112 146L140 166L176 158" stroke-width="5"/><path d="M50 130L42 164M112 146L122 122L160 112L186 118M140 166L132 186" stroke-width="3.500"/><path d="M36 48L62 40L82 24M128 28L146 46L176 52" stroke-width="3.500"/></g>
+  </g>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#2b2350" stroke-width="5"/>
+  <g transform="translate(100 78)"><g fill="#ff8fab" opacity=".8"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

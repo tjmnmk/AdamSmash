@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <path id="tail" d="M84 146 L92 189 Q100 195 108 189 L116 146Z"/>
+    <ellipse id="body" cx="100" cy="120" rx="42" ry="44"/>
+    <circle id="head" cx="100" cy="58" r="44"/>
+    <path id="left" d="M66 92 C42 100 36 134 52 162 C68 152 76 118 66 92Z"/>
+    <path id="right" d="M134 92 C158 100 164 134 148 162 C132 152 124 118 134 92Z"/>
+    <clipPath id="inhead"><use href="#head"/></clipPath>
+  </defs>
+  <g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round">
+    <use href="#tail"/><use href="#body"/><use href="#head"/><use href="#left"/><use href="#right"/>
+  </g>
+  <g stroke="#2b2350" stroke-width="5" stroke-linejoin="round">
+    <use href="#tail" fill="#1f9d55"/>
+    <use href="#body" fill="#a5e65a"/>
+    <use href="#left" fill="#2fb765"/>
+    <use href="#right" fill="#2fb765"/>
+  </g>
+  <use href="#head" fill="#3cc46c"/>
+  <g clip-path="url(#inhead)" fill="#f0384a">
+    <path d="M56 0 H144 V30 Q126 44 112 62 H88 Q74 44 56 30Z"/>
+    <ellipse cx="62" cy="64" rx="13" ry="7"/><ellipse cx="138" cy="64" rx="13" ry="7"/>
+  </g>
+  <use href="#head" fill="none" stroke="#2b2350" stroke-width="5"/>
+  <g fill="none" stroke="#3f6cf0" stroke-width="7" stroke-linecap="round">
+    <path d="M47 122 Q46 138 53 151 M153 122 Q154 138 147 151"/>
+  </g>
+  <g fill="#2b2350"><ellipse cx="80" cy="62" rx="7" ry="10"/><ellipse cx="120" cy="62" rx="7" ry="10"/></g>
+  <g fill="#fff"><circle cx="82" cy="58" r="3"/><circle cx="122" cy="58" r="3"/></g>
+  <path d="M88 67 Q100 58 112 67 Q110 82 100 88 Q90 82 88 67Z" fill="#a9bdd6" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M84 162 v7 M91 163 v7 M109 163 v7 M116 162 v7" stroke="#8d8aa8" stroke-width="6" stroke-linecap="round"/>
+</svg>

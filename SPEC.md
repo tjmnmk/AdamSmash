@@ -1,0 +1,177 @@
+# AdamSmash – Specification (draft)
+
+A browser game for babies and toddlers aged 0–3, played together with a parent and inspired by Baby Smash: the child bangs on the keyboard or the screen, and the game responds to every press with a picture and a sound.
+
+## 1. Scope
+
+**Version 1 includes:**
+- a game that runs in the browser on desktop, tablet and mobile,
+- the option to install the website to the home screen through a web manifest,
+- offline play after the first complete load,
+- Czech and English.
+
+**Version 1 does not include:**
+- a native mobile app or app store releases,
+- a desktop version (Electron), which may come later,
+- a backend, user accounts, ads or analytics.
+
+## 2. Game behaviour
+
+### Designed for ages 0–3
+- No goals, scores, failure or reading required: every input is a success.
+- Objects are large, simple and high-contrast, with only a few on screen at once.
+- Animations are slow and smooth, and sounds are soft, with no sudden loud effects.
+- Without input, the scene stays calm and does not try to attract attention.
+
+### Start screen
+- A **Play** button that enables sound and enters fullscreen where the device supports it.
+- Settings: language and volume.
+
+### Response to input
+
+| Input | Response |
+|---|---|
+| Letter key | Picture of something starting with that letter, with the letter and its name (see *Letters and words*) |
+| Digit key | Digit, spoken aloud |
+| Any other key | Random shape and its spoken name |
+| Tap or click | Random letter picture, shape or digit at the touched position |
+| Finger or mouse drag | Colourful trail |
+
+- The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
+- Holding a key down counts as a single press.
+- Multiple simultaneous touches are supported.
+- Objects disappear after a few seconds, and the number on screen is limited.
+- A new voice clip interrupts the previous one, so sounds do not pile up.
+
+### Letters and words
+Pressing a letter makes a picture pop up whose name starts with that letter in the current language. For example, `Z` shows Earth labelled "Země" in Czech, and `E` shows Earth labelled "Earth" in English.
+
+- The large letter is the dominant text, with the full name in smaller type below it.
+- Both are drawn inside the picture when they fit legibly; otherwise the name goes directly below the picture.
+- The voice says the letter and then the name: "Z – Země".
+- When a letter has several words, one is picked at random.
+- Space is the main theme, joined by chess pieces and two parrots: a kakariki and a budgie. Letters without any of these use another animal or object. Everything floats in space.
+- Chess pieces are drawn as large, friendly figures. The parrots are recognisable by species: a green kakariki with a red forehead, and a green and yellow budgie with barred wings.
+- An accented letter without its own word uses the word of its base letter (`Ě` → `E`), but the typed letter is displayed.
+- Letters with no word (Czech `Q`, `W`) appear on a plain planet, and only the letter is spoken.
+
+**Word list (proposal):**
+
+| Letter | Czech | English |
+|---|---|---|
+| A | Astronaut, Andulka | Astronaut |
+| B | Balón | Balloon, Budgie, Bishop |
+| C | Citron | Comet |
+| Č | Čáp | – |
+| D | Družice, Dáma | Dog |
+| E | Evropa (moon of Jupiter) | Earth |
+| F | Fotoaparát | Fish |
+| G | Galaxie | Galaxy |
+| H | Hvězda | Heart |
+| I | Iglú | Ice cream |
+| J | Jupiter | Jupiter |
+| K | Kometa, Kakariki, Král, Koník | Kite, Kakariki, King, Knight |
+| L | Lev | Lion |
+| M | Mars, Měsíc | Mars, Moon |
+| N | Neptun | Neptune |
+| O | Opice | Owl |
+| P | Pluto, Planeta, Pěšáček | Pluto, Planet, Pawn |
+| Q | – | Queen (chess) |
+| R | Raketa | Rocket, Rook |
+| Ř | Ředkvička | – |
+| S | Slunce, Saturn, Střelec | Sun, Saturn |
+| Š | Šnek | – |
+| T | Teleskop | Telescope |
+| U | Uran | UFO |
+| Ú | Úplněk | – |
+| V | Venuše, Věžka | Venus |
+| W | – | Whale |
+| X | Xylofon | Xylophone |
+| Y | Yetti | Yeti |
+| Z | Země | Zebra |
+| Ž | Žába | – |
+
+### Shapes
+Circle, square, triangle, rectangle, star and heart. Each has a simple face.
+
+### Theme: space
+- Space is the primary background: real space photographs with twinkling stars drawn over them on the canvas.
+- The photographs change with a slow cross-fade, every 60 seconds by default. The change does not depend on input.
+- After each change, a caption at the bottom of the screen says what the photograph shows, in the current language (for example "Mlhovina Carina" / "Carina Nebula"). The name fades after about 8 seconds.
+- The photograph's full credit line stays visible in small, legible type while it is on screen, as its license requires.
+- Photographs are cropped to fit the screen and darkened slightly.
+- The stars drift slowly in layers (parallax). With reduced motion enabled, they stay still.
+- Planets appear among the random objects, alongside the basic shapes.
+- The background stays darker and calmer than the objects, so letters and shapes are easy to see.
+
+### Exiting
+- A parent exits the game by holding a corner button for 3 seconds.
+- Holding Esc always exits fullscreen; the browser does not allow this to be changed.
+
+## 3. Languages
+- Czech and English. The default follows the browser language, falling back to English.
+- The choice is stored in `localStorage`.
+- The language changes the texts, the voice and the set of randomly chosen letters.
+- Texts are stored in `cs.json` and `en.json`.
+
+## 4. Sound
+- Voice: pre-made MP3 files for each language (letters, words, digits, shapes).
+- Effects: generated with the Web Audio API.
+- If a voice clip is missing, only the effect is played.
+
+## 5. Child safety
+- No rapid flashing: at most 3 flashes per second.
+- The system's reduced motion setting is respected.
+- No links are shown during the game.
+- Chrome and Edge on desktop: the Keyboard Lock API is used in fullscreen. System shortcuts cannot be blocked in other browsers.
+- Mobile: the help text for parents recommends app pinning (Android) or Guided Access (iOS).
+
+## 6. Technology
+
+**Runtime libraries: none.** The browser APIs are sufficient: Canvas 2D, Web Audio, Pointer Events and Fullscreen.
+
+**Development dependencies:**
+
+| Library | Purpose |
+|---|---|
+| `typescript` | Type checking |
+| `vite` | Development server and build |
+| `vitest` | Unit tests for game logic |
+| `@playwright/test` | Browser tests, including mobile viewports |
+| `eslint`, `typescript-eslint` | Linting |
+| `prettier` | Formatting |
+| `vite-plugin-pwa` | Generates the web manifest and the service worker |
+
+**Installation and offline play:** `vite-plugin-pwa` generates both the manifest and a service worker that caches the whole game, including images and sounds. An update takes effect the next time the game starts, never during play.
+
+**Hosting:** static files served over HTTPS.
+
+## 7. Supported browsers
+Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS. Fullscreen may be unavailable on iPhone, and the game must work without it.
+
+## 8. Acceptance criteria
+- [ ] Every key press and touch produces a visible response.
+- [ ] The game works on desktop and mobile, in portrait and landscape.
+- [ ] Switching the language changes both the texts and the voice.
+- [ ] The website can be added to the home screen on Android and iOS, and launches without the browser toolbar.
+- [ ] After the first complete load, the game starts and plays without an internet connection.
+- [ ] Random key mashing does not exit the game, except for the limitations listed in sections 2 and 5.
+
+## 9. Licensing and assets
+- The project's own code and assets use the author's modified Beerware license, stored in [LICENSE](LICENSE).
+- Files in the assets directory may have different licenses, as stated in `LICENSE`. Only licenses that allow modification and redistribution are used.
+- Assets are sorted into subfolders by origin, for example `backgrounds/esa-webb/` and `pictures/adamsmash/`. Files from a new source get their own subfolder.
+- Letter pictures and shapes are original SVG drawings in one shared style: thick outlines, rounded forms, bright colours, matching eyes and a white sticker edge.
+- Every author whose work we download is credited in [ASSETS.md](ASSETS.md) with the source URL and license, even when the license does not require it.
+
+**Selected backgrounds** (ESA/Webb, [CC BY 4.0](https://esawebb.org/copyright/)):
+
+| Photograph | Czech caption | English caption |
+|---|---|---|
+| [weic2205a](https://esawebb.org/images/weic2205a/) | Mlhovina Carina | Carina Nebula |
+| [weic2216b](https://esawebb.org/images/weic2216b/) | Pilíře stvoření | Pillars of Creation |
+| [weic2212a](https://esawebb.org/images/weic2212a/) | Mlhovina Tarantule | Tarantula Nebula |
+| [weic2211a](https://esawebb.org/images/weic2211a/) | Galaxie Kolo od vozu | Cartwheel Galaxy |
+
+## 10. Open questions
+1. Where will the voice come from: our own recordings or generated speech?

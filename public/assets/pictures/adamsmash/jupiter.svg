@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><clipPath id="c"><circle cx="100" cy="100" r="80"/></clipPath></defs>
+  <circle cx="100" cy="100" r="88" fill="#fff"/>
+  <circle cx="100" cy="100" r="80" fill="#f8d2a4"/>
+  <g clip-path="url(#c)">
+    <path d="M10 34Q55 26 100 34T190 34V50Q145 58 100 50T10 50Z" fill="#dd9258"/>
+    <path d="M10 108Q55 100 100 108T190 108V120Q145 128 100 120T10 120Z" fill="#eeb079"/>
+    <path d="M10 150Q55 142 100 150T190 150V166Q145 174 100 166T10 166Z" fill="#dd9258"/>
+    <ellipse cx="142" cy="138" rx="19" ry="12" fill="#e8593f" stroke="#b83f2c" stroke-width="3"/>
+  </g>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#2b2350" stroke-width="5"/>
+  <g transform="translate(100 74)"><g fill="#ff8fab" opacity=".8"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

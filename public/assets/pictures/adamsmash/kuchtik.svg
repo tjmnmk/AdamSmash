@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="-2 -5 205 205">
+  <defs>
+    <path id="tail" d="M84 146L92 186Q100 191 108 186L116 146Z"/>
+    <ellipse id="body" cx="100" cy="120" rx="42" ry="44"/>
+    <circle id="head" cx="100" cy="58" r="44"/>
+    <path id="wings" d="M66 92C42 100 36 134 52 162C68 152 76 118 66 92ZM134 92C158 100 164 134 148 162C132 152 124 118 134 92Z"/>
+    <clipPath id="inhead"><use href="#head"/></clipPath>
+    <path id="hat" d="M70 54V38C52 38 50 14 70 16C76 4 92 4 100 10C108 4 124 4 130 16C150 14 148 38 130 38V54Q100 47 70 54Z"/>
+  </defs>
+  <g fill="#fff" stroke="#fff" stroke-linejoin="round">
+    <g transform="translate(16 33) scale(.84)" stroke-width="19"><use href="#tail"/><use href="#body"/><use href="#head"/><use href="#wings"/></g>
+    <use href="#hat" stroke-width="16"/>
+  </g>
+  <g transform="translate(16 33) scale(.84)">
+    <g stroke="#2b2350" stroke-width="6" stroke-linejoin="round"><use href="#tail" fill="#1f9d55"/><use href="#body" fill="#a5e65a"/><use href="#wings" fill="#2fb765"/></g>
+    <use href="#head" fill="#3cc46c"/>
+    <g clip-path="url(#inhead)" fill="#f0384a"><path d="M56 0H144V30Q126 44 112 62H88Q74 44 56 30Z"/><ellipse cx="62" cy="64" rx="13" ry="7"/><ellipse cx="138" cy="64" rx="13" ry="7"/></g>
+    <use href="#head" fill="none" stroke="#2b2350" stroke-width="6"/>
+    <path d="M47 122Q46 138 53 151M153 122Q154 138 147 151" fill="none" stroke="#3f6cf0" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#2b2350"><ellipse cx="80" cy="62" rx="8" ry="11"/><ellipse cx="120" cy="62" rx="8" ry="11"/></g><g fill="#fff"><circle cx="82" cy="58" r="3.500"/><circle cx="122" cy="58" r="3.500"/></g>
+    <path d="M88 67Q100 58 112 67Q110 82 100 88Q90 82 88 67Z" fill="#a9bdd6" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M84 162v7M91 163v7M109 163v7M116 162v7" stroke="#8d8aa8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <use href="#hat" fill="#fff" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M70 41Q100 34 130 41M88 20V29M112 20V29" fill="none" stroke="#b9bdd6" stroke-width="4" stroke-linecap="round"/>
+</svg>

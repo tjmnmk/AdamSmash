@@ -112,6 +112,15 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 | Z | Země | Zebra |
 | Ž | Žába | – |
 
+### Hidden guests: Kuchtík and Buchtík
+The author's own parrots appear as a surprise. They are not part of the word list, because other families would not know the names.
+
+- Kuchtík is a green kakariki with a chef's hat; Buchtík is a budgie in natural colours holding a sweet bun.
+- After a random number of presses or taps (60–120), one of them slowly flies across the screen with a soft chirp. This also works on phones.
+- Typing `kuchtik` or `buchtik` (with or without diacritics) calls that parrot immediately.
+- No name or letter is shown, and the game continues normally during the flight.
+- Only one parrot flies at a time. With reduced motion enabled, it fades in and out instead of flying.
+
 ### Shapes
 Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 
@@ -165,7 +174,13 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 
 **Installation and offline play:** `vite-plugin-pwa` generates both the manifest and a service worker that caches the whole game, including images and sounds. An update takes effect the next time the game starts, never during play.
 
-**Hosting:** static files served over HTTPS.
+**Repository and hosting:** a public GitHub repository, with the game deployed to GitHub Pages over HTTPS. The custom domain is `adamsmash.kuchtik.eu`; `kuchtik.eu` is registered and shared by several projects, each on its own subdomain. Until it is set up, the game runs under `/AdamSmash/`, so the base path is configurable and all asset URLs respect it.
+
+**CI (GitHub Actions):**
+- On every push and pull request: type checking, ESLint, Prettier, unit tests, build, and Playwright tests in Chromium, Firefox and WebKit, including mobile viewports.
+- On every push to `main`, once all checks pass: deployment to GitHub Pages.
+- Project-specific checks: every word has a picture and translations, every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
+- The same checks can be run locally through `npm run` scripts.
 
 ## 7. Supported browsers
 Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS. Fullscreen may be unavailable on iPhone, and the game must work without it.
@@ -197,4 +212,4 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 
 ## 10. Open questions
 1. Where will the voice come from: our own recordings or generated speech?
-2. Which contact address will receive requests to add an instance? Possibly one on a dedicated domain. It is a single configuration value; until it is set, the **Add your instance** link is hidden.
+2. Which contact address will receive requests to add an instance? Probably one on `kuchtik.eu`. It is a single configuration value; until it is set, the **Add your instance** link is hidden.

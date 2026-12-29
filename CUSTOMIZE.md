@@ -113,7 +113,7 @@ The names are spoken aloud by a computer voice. Each recording belongs to a pict
 - To remove a recording, delete both the file and its line in `voices.json`.
 - If you record all the words yourself, remove "computer voice" from the text `voice` in all files in `public/i18n/`, and change `voiceCredit` in `game.json`. Otherwise keep both, because the license of the original recordings requires it.
 
-`node tools/voices.mjs` lists the recordings that are missing.
+`node tools/voices.mjs` lists the recordings that are missing. [VOICE.md](VOICE.md) explains how to make new ones with the same computer voice.
 
 ## 7. Licenses
 

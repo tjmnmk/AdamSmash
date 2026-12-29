@@ -139,9 +139,10 @@ export class Browser {
 
   /**
    * Presses at the first point, moves through the others and holds before release.
+   * Without the release, the next call has to be `release`.
    * @param {[number, number][]} points
    */
-  pointer(points, { hold = 0, pointerType = 'mouse' } = {}) {
+  pointer(points, { hold = 0, pointerType = 'mouse', release = true } = {}) {
     const [first, ...rest] = points.map(([x, y]) => ({
       type: 'pointerMove',
       duration: 50,
@@ -159,8 +160,21 @@ export class Browser {
             { type: 'pointerDown', button: 0 },
             ...rest,
             { type: 'pause', duration: hold },
-            { type: 'pointerUp', button: 0 },
+            ...(release ? [{ type: 'pointerUp', button: 0 }] : []),
           ],
+        },
+      ],
+    });
+  }
+
+  release(pointerType = 'mouse') {
+    return this.command('POST', '/actions', {
+      actions: [
+        {
+          type: 'pointer',
+          id: pointerType,
+          parameters: { pointerType },
+          actions: [{ type: 'pointerUp', button: 0 }],
         },
       ],
     });

@@ -228,7 +228,8 @@
         "cs": "Mezi hvězdami (AI)",
         "en": "Among the Stars (AI)",
         "ru": "Среди звёзд (AI)"
-      }
+      },
+      "default": true
     },
     {
       "file": "adamsmash/twinkle.mp3",
@@ -255,8 +256,7 @@
       },
       "credit": "Ludwig van Beethoven, played by V Gao",
       "license": "CC0",
-      "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
-      "default": true
+      "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg"
     },
     {
       "file": "wikimedia/mozart-k265.mp3",

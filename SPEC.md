@@ -59,6 +59,7 @@ Each instance shows:
 | Any other key | Random shape with its name |
 | Tap or click on an empty place | Random letter picture, shape or digit at the touched position |
 | Tap or click on a picture | The picture reacts (see *Reactions to a tap*) |
+| Press on a picture and move | The picture moves with the finger or the mouse |
 | Finger drag, or mouse movement with or without a button pressed | White and golden trail, like the tail of a comet |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
@@ -72,6 +73,7 @@ Each instance shows:
 - Each picture has one of four reactions: it **laughs** (wiggles), **jumps**, **spins** or **flies away** upwards. Earth laughs, the frog jumps, Saturn spins, the rocket flies away. Pictures without a set reaction, and digits, laugh.
 - Reactions have no sounds of their own, because those were distracting. A tap plays the same quiet note as a key, and the voice says the name or the digit again.
 - Each picture reacts only once. The next tap on it brings a new picture, as on an empty place, and the old one fades out. Until then, it stays for at least 2.5 seconds after reacting, unless it flew away.
+- A pressed picture can be moved, also after it has reacted and several at once with more fingers. It never leaves the screen and does not disappear while it is held. Pictures that fly away wait until they are let go. The new picture after a second tap appears when the finger is lifted, because only then it is clear that it was not a move.
 - With reduced motion enabled, the picture only fades slightly and back, or fades out instead of flying away.
 
 ### Night mode
@@ -212,7 +214,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - All languages use the same computer voice (see [ASSETS.md](ASSETS.md)). The setting says that it is one.
 - If a voice clip is missing, only the effect is played.
 - Background music: quiet MP3 files that repeat during play. The start screen offers those listed in `game.json`, and silence. The one marked `"default": true` plays until the parents choose; if none is marked, music is off at first.
-- The original music is in C major, because the notes for keys and taps are from the C pentatonic scale and so fit in with it. Recordings of classical music were chosen to fit too: Beethoven (A minor), Mozart (C major) and Smetana (E minor). The default is the piano recording of Für Elise. Music composed or arranged by AI has "(AI)" in its name.
+- The original music is in C major, because the notes for keys and taps are from the C pentatonic scale and so fit in with it. Recordings of classical music were chosen to fit too: Beethoven (A minor), Mozart (C major) and Smetana (E minor). The default is Among the Stars. Music composed or arranged by AI has "(AI)" in its name.
 - The music gets quieter with everything else at night and in the last minute of the timer, and stops when the game falls asleep, before the lullaby.
 - All sound pauses when the game is not on the screen, for example after switching to another app.
 - `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/`, in a folder for each language, and listed in `public/voices.json`.

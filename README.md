@@ -9,7 +9,7 @@ A space-themed game for babies and toddlers up to 3 years old, played together w
 ## What it does
 
 - **Letters** show something that starts with them, **digits** show that many stars, and other keys show shapes.
-- **Taps, clicks and drags** work too, so it can be played on a phone or a tablet.
+- **Taps, clicks and drags** work too, and pictures can be moved, so it can be played on a phone or a tablet.
 - It speaks **Czech, English and Russian**. The voice can be turned off.
 - Quiet **background music** can be changed or turned off.
 - **Night mode** is darker, quieter and slower.

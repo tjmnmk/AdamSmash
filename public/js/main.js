@@ -13,7 +13,9 @@ import { Words, pick } from './words.js';
 /** @typedef {import('./game-data.js').Lang} Lang */
 /** @typedef {import('./game-data.js').Reaction} Reaction */
 /** @typedef {import('./stage.js').Content} Content */
+/** @typedef {import('./stage.js').Item} Item */
 /** @typedef {import('./words.js').Input} Input */
+/** @typedef {{ x: number, y: number }} Place */
 
 /** Keep in step with the transition of #exit in style.css. */
 const EXIT_HOLD = 2000;
@@ -271,6 +273,7 @@ function applyMood() {
     asleep = true;
     background.paused = true;
     trails.clear();
+    holds.clear();
     stage.sleep(game.sleepPicture);
     sound.lullaby();
     screenLight.letGo();
@@ -310,22 +313,58 @@ function react(input, at) {
   return content;
 }
 
-/** @param {Content} content @returns {Reaction} */
-function chooseReaction(content) {
-  return ('picture' in content && game.reactions.get(content.picture)) || 'laugh';
+/** @param {Item} item @returns {boolean} false when it has already reacted */
+function reactPicture(item) {
+  const { content } = item;
+  const reaction = ('picture' in content && game.reactions.get(content.picture)) || 'laugh';
+  if (!stage.react(item, reaction)) return false;
+  sound.pop();
+  say(content);
+  canvas.dataset.last = `tap:${reaction}`;
+  return true;
 }
 
 /**
- * @param {{ x: number, y: number }} place
- * @returns {boolean} false when no picture there can react, so a new one should appear
+ * A picture under a finger or a pressed mouse.
+ * @typedef {object} Hold
+ * @property {Item} item
+ * @property {Place} start where it was pressed
+ * @property {Place} offset from the press to the centre of the picture
+ * @property {boolean} moved
+ * @property {boolean} reacted now, not earlier
  */
-function tapPicture(place) {
-  const tapped = stage.tap(place, chooseReaction);
-  if (!tapped) return false;
-  sound.pop();
-  say(tapped.content);
-  canvas.dataset.last = `tap:${tapped.reaction}`;
+/** @type {Map<number, Hold>} */
+const holds = new Map();
+
+/** @param {number} pointer @param {Place} place @returns {boolean} false on an empty place */
+function pickUp(pointer, place) {
+  const item = stage.grab(place);
+  if (!item) return false;
+  const offset = { x: item.x - place.x, y: item.y - place.y };
+  holds.set(pointer, { item, start: place, offset, moved: false, reacted: reactPicture(item) });
   return true;
+}
+
+/** @param {number} pointer @param {Place} place */
+function drag(pointer, place) {
+  const hold = holds.get(pointer);
+  if (!hold) return;
+  const { item, start, offset } = hold;
+  // Small hands shake, so a tiny movement still counts as a tap.
+  if (!hold.moved && Math.hypot(place.x - start.x, place.y - start.y) < stage.unit * 0.03) return;
+  hold.moved = true;
+  stage.move(item, { x: place.x + offset.x, y: place.y + offset.y });
+  canvas.dataset.last = 'drag';
+}
+
+/** @param {number} pointer */
+function putDown(pointer) {
+  const hold = holds.get(pointer);
+  if (!hold) return;
+  holds.delete(pointer);
+  stage.letGo(hold.item);
+  // Only now it is clear that this was a tap: the picture has reacted before, so a new one comes.
+  if (!hold.moved && !hold.reacted) say(react(words.random(lang), hold.start));
 }
 
 /** @param {string} [key] */
@@ -391,6 +430,7 @@ function stopGame() {
   exitButton.hidden = true;
   exitButton.classList.remove('holding');
   trails.clear();
+  holds.clear();
   stage.clear();
   sound.stop();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -438,7 +478,7 @@ window.addEventListener('pointerdown', (event) => {
     return;
   }
   trails.set(event.pointerId, place);
-  if (!tapPicture(place)) say(react(words.random(lang), place));
+  if (!pickUp(event.pointerId, place)) say(react(words.random(lang), place));
   maybeGuest();
 });
 
@@ -450,14 +490,21 @@ window.addEventListener('pointermove', (event) => {
   if (!last && event.pointerType !== 'mouse') return;
   if (last) stage.drawTrail(last, place);
   trails.set(event.pointerId, place);
+  // The release can get lost, for example in another window.
+  if (event.buttons === 0) putDown(event.pointerId);
+  else drag(event.pointerId, place);
 });
 
 window.addEventListener('pointerup', (event) => {
   // A finger may open fullscreen only when it is lifted.
   returnToFullscreen();
+  putDown(event.pointerId);
   if (event.pointerType !== 'mouse') trails.delete(event.pointerId);
 });
-window.addEventListener('pointercancel', (event) => trails.delete(event.pointerId));
+window.addEventListener('pointercancel', (event) => {
+  putDown(event.pointerId);
+  trails.delete(event.pointerId);
+});
 // Otherwise a mouse that returns elsewhere would draw a line across the screen.
 document.documentElement.addEventListener('pointerleave', () => trails.clear());
 

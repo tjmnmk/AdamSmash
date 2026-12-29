@@ -63,6 +63,7 @@ const COLOURS = ['#ffe14d', '#ff8fab', '#7bdc4f', '#6cc9ff', '#ffb04d', '#d0a5ff
  * @property {Content} content
  * @property {Pace} pace
  * @property {{ type: Reaction, startedAt: number, length: number } | null} reaction
+ * @property {boolean} held under a finger or a pressed mouse
  * @property {string} colour
  * @property {number} x centre of the whole block
  * @property {number} y
@@ -247,6 +248,7 @@ export class Stage {
       content,
       pace,
       reaction: null,
+      held: false,
       colour: pick(COLOURS),
       x: 0,
       y: 0,
@@ -293,42 +295,81 @@ export class Stage {
   }
 
   /**
-   * Lets the picture at a place react. Each picture reacts only once.
+   * Picks up the picture at a place. It stays on the screen until it is let go.
    * @param {{ x: number, y: number }} place
-   * @param {(content: Content) => Reaction} choose
-   * @returns {{ content: Content, reaction: Reaction } | null} null when there is no
-   *   picture that can still react
+   * @returns {Item | null} null when there is nothing to pick up
    */
-  tap(place, choose) {
+  grab(place) {
     const now = performance.now();
-    const item = [...this.items].reverse().find((candidate) => {
+    const item = this.items.findLast((candidate) => {
       const { halfWidth, halfHeight } = this.measure(candidate.content);
       return (
+        !candidate.held &&
         candidate.endsAt - now > FADE_OUT &&
         candidate.reaction?.type !== 'fly' &&
         Math.abs(place.x - candidate.x) <= halfWidth &&
         Math.abs(place.y - candidate.y) <= halfHeight
       );
     });
-    if (!item || item.reaction) return null;
-    const { content } = item;
-    const type = choose(content);
-    const length = REACTION_LENGTH[type] * item.pace.reaction;
-    item.reaction = { type, startedAt: now, length };
-    if (type === 'fly') item.endsAt = now + (this.reducedMotion ? FADE_OUT : length);
-    else item.endsAt = Math.max(item.endsAt, now + length + STAY_AFTER_REACTION);
-    return { content, reaction: type };
+    if (!item) return null;
+    item.held = true;
+    // Above the others, so it does not slide under them.
+    this.items = [...this.items.filter((other) => other !== item), item];
+    return item;
   }
 
-  /** Lets a picture fade out now, unless it is already flying away. @param {Item} item */
+  /** @param {Item} item that is held @param {{ x: number, y: number }} place */
+  move(item, place) {
+    item.x = place.x;
+    item.y = place.y;
+    this.keepInside(item);
+    // Leaves time to pick it up again.
+    item.endsAt = Math.max(item.endsAt, performance.now() + item.pace.lifetime);
+  }
+
+  /** @param {Item} item */
+  letGo(item) {
+    if (item.held) this.keepHeld(item, performance.now());
+    item.held = false;
+  }
+
+  /** A held picture does not disappear, nor fly away. @param {Item} item @param {number} now */
+  keepHeld(item, now) {
+    if (item.reaction?.type === 'fly') {
+      item.reaction.startedAt = now;
+      item.endsAt = now + (this.reducedMotion ? FADE_OUT : item.reaction.length);
+    } else {
+      item.endsAt = Math.max(item.endsAt, now + STAY_AFTER_REACTION);
+    }
+  }
+
+  /**
+   * Each picture reacts only once.
+   * @param {Item} item
+   * @param {Reaction} type
+   * @returns {boolean} false when it has already reacted
+   */
+  react(item, type) {
+    if (item.reaction) return false;
+    const now = performance.now();
+    const length = REACTION_LENGTH[type] * item.pace.reaction;
+    item.reaction = { type, startedAt: now, length };
+    if (type !== 'fly') item.endsAt = Math.max(item.endsAt, now + length + STAY_AFTER_REACTION);
+    return true;
+  }
+
+  /** Lets a picture fade out now, unless it is held or flying away. @param {Item} item */
   dismiss(item) {
-    if (item.reaction?.type === 'fly') return;
+    if (item.held || item.reaction?.type === 'fly') return;
     item.endsAt = Math.min(item.endsAt, performance.now() + FADE_OUT);
   }
 
   /** Everything leaves and one sleeping picture stays. @param {string} picture */
   sleep(picture) {
-    for (const item of this.items) this.dismiss(item);
+    for (const item of this.items) {
+      this.letGo(item);
+      this.dismiss(item);
+    }
     this.sleeper = { picture, bornAt: performance.now() };
   }
 
@@ -487,6 +528,7 @@ export class Stage {
     }
     context.globalAlpha = 1;
 
+    for (const item of this.items) if (item.held) this.keepHeld(item, now);
     this.items = this.items.filter((item) => now < item.endsAt);
     for (const item of this.items) this.drawItem(item, now);
     this.drawFlight(now);

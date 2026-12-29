@@ -287,6 +287,65 @@ const PARTS = {
     });
   },
 
+  async drag({ browser, url, step, picture, replaced }) {
+    const A = [200, 280];
+    const B = [590, 300];
+    const NEW = /^letter:/;
+    /** Starts an empty game where taps bring always the same picture. */
+    const start = async (reaction) => {
+      const words = Object.values(GAME.words.cs).flatMap((letter) => Object.keys(letter));
+      const reactions = Object.fromEntries(words.map((word) => [word, reaction]));
+      replaced.set('game.json', JSON.stringify({ ...GAME, reactions }));
+      await open(browser, url);
+      await browser.click(CZECH);
+      // Without "window", Firefox would change only the Math of the test.
+      await browser.run('window.Math.random = () => 0');
+      await browser.click('#play');
+      await browser.until('return document.fullscreenElement !== null');
+    };
+    /** Presses, moves and says what has happened last. */
+    const press = async (points, options) => {
+      await browser.run("document.querySelector('#stage').dataset.last = ''");
+      await browser.pointer(points, options);
+      return browser.run(LAST);
+    };
+    /** How much of the surroundings of a point is painted, 0 to 1. */
+    const painted = ([x, y]) =>
+      browser.run(`
+        const canvas = document.querySelector('#stage');
+        const ratio = canvas.width / canvas.clientWidth;
+        const { data } = canvas.getContext('2d').getImageData(
+          ${x - 60} * ratio, ${y - 60} * ratio, 120 * ratio, 120 * ratio);
+        return data.filter((value, i) => i % 4 === 3 && value > 200).length / (data.length / 4);`);
+
+    for (const pointerType of ['mouse', 'touch']) {
+      await step(`${pointerType}: a picture can be moved again and again`, async () => {
+        await start('laugh');
+        assert.match(await press([A], { pointerType }), NEW);
+        assert.equal(await press([A, [400, 300], B], { pointerType }), 'drag');
+        assert.equal(await press([B, [400, 300], A], { pointerType }), 'drag');
+        assert.match(await press([B], { pointerType }), NEW, 'the picture has left this place');
+        const shaky = await press([A, [204, 283]], { pointerType });
+        assert.match(shaky, NEW, 'a tiny movement is a tap');
+      });
+    }
+
+    await step('a held picture stays, and one that flies waits to be let go', async () => {
+      for (const reaction of ['laugh', 'fly']) {
+        await start(reaction);
+        await press([A]);
+        assert.equal(await press([A, [400, 300], B], { release: false }), 'drag');
+        await sleep(5500);
+        assert.ok((await painted(B)) > 0.3, `${reaction}: the held picture is gone`);
+        await picture(`drag-${reaction}`);
+        await browser.release();
+        await sleep(1700);
+        const left = await painted(B);
+        assert.ok(reaction === 'fly' ? left < 0.05 : left > 0.3, `${reaction}: ${left} is left`);
+      }
+    });
+  },
+
   async night({ browser, url, step, picture }) {
     await step('night mode is darker and is remembered', async () => {
       const brightness = "return document.querySelector('.photo').style.filter";
@@ -390,13 +449,13 @@ const PARTS = {
       await picture('music');
       await browser.run(listen);
       await browser.click('#play');
-      await browser.until("return window.pieces.join(' ') === '175'");
+      await browser.until("return window.pieces.join(' ') === '89'");
       assert.equal(await browser.run(asked), 'resume');
       await turn(true);
       assert.equal(await browser.run(asked), 'suspend');
       await turn(false);
       assert.equal(await browser.run(asked), 'resume');
-      assert.equal(await browser.run(pieces), '175', 'it continues and does not start twice');
+      assert.equal(await browser.run(pieces), '89', 'it continues and does not start twice');
       await holdExit(browser);
       assert.equal(await browser.run(asked), 'close');
       await turn(true);
@@ -407,7 +466,7 @@ const PARTS = {
     await step('other music can be chosen or switched off, which is remembered', async () => {
       await choose(twinkle);
       await browser.click('#play');
-      await browser.until("return window.pieces.join(' ') === '175 77'");
+      await browser.until("return window.pieces.join(' ') === '89 77'");
       await holdExit(browser);
       await choose('');
       await open(browser, url);

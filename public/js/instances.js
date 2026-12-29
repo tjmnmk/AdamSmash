@@ -51,11 +51,11 @@ export function readInstances(raw, lang) {
 }
 
 /**
- * @param {string} address
- * @param {string} subject
+ * A link to a new GitHub issue that is already partly filled in.
+ * @param {string} url address of the "new issue" page
+ * @param {string} title
  * @param {string} body
  */
-export function mailLink(address, subject, body) {
-  const text = body.replace(/\r?\n/g, '\r\n');
-  return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+export function issueLink(url, title, body) {
+  return `${url}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }

@@ -2,7 +2,7 @@ import { TIMER_CHOICES, bedtime } from './bedtime.js';
 import { allPictures, readGameData } from './game-data.js';
 import { GuestCounter } from './guests.js';
 import { HeldKeys } from './held-keys.js';
-import { mailLink, readInstances } from './instances.js';
+import { issueLink, readInstances } from './instances.js';
 import { Background, photoCredit } from './photos.js';
 import { Sound, letterClip } from './sound.js';
 import { Stage } from './stage.js';
@@ -150,14 +150,13 @@ function renderInstances() {
       return item;
     }),
   );
-  if (game.contactEmail) {
+  if (game.newInstanceUrl) {
     find('#instances-add', HTMLElement).hidden = false;
-    find('#instances-mail', HTMLAnchorElement).href = mailLink(
-      game.contactEmail,
-      text('mailSubject'),
-      text('mailBody'),
+    find('#instances-issue', HTMLAnchorElement).href = issueLink(
+      game.newInstanceUrl,
+      text('issueTitle'),
+      text('issueBody'),
     );
-    find('#instances-address', HTMLElement).textContent = `(${game.contactEmail})`;
   }
 }
 

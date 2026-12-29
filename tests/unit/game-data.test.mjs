@@ -59,6 +59,7 @@ test('the address of a picture', () => {
 test('mistakes are reported and the rest still works', () => {
   const result = readGameData({
     title: 5,
+    newInstanceUrl: 'javascript:alert(1)',
     guests: { 'Pan X': 'x', rex: 'dog' },
     reactions: { dog: 'explode', cat: 'jump' },
     words: { cs: { ab: {}, k: { cat: 'Kočka', '../secret': 'Klíč', dog: '' } } },
@@ -70,6 +71,7 @@ test('mistakes are reported and the rest still works', () => {
     ],
   });
   assert.equal(result.data.title, 'AdamSmash');
+  assert.equal(result.data.newInstanceUrl, '');
   assert.deepEqual([...result.data.guests], [['rex', 'dog']]);
   assert.deepEqual([...result.data.reactions], [['cat', 'jump']]);
   assert.deepEqual([...result.data.words.cs], [['K', [{ picture: 'cat', name: 'Kočka' }]]]);
@@ -79,6 +81,7 @@ test('mistakes are reported and the rest still works', () => {
   );
   for (const part of [
     '"title"',
+    '"newInstanceUrl"',
     '"Pan X"',
     'reactions, dog',
     '"ab"',

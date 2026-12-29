@@ -72,6 +72,15 @@ const PARTS = {
       assert.equal(await browser.run('return document.documentElement.lang'), 'cs');
     });
 
+    await step('other instances can be added through an issue on GitHub', async () => {
+      await browser.click('#instances summary');
+      const href = await browser.run("return document.querySelector('#instances-issue').href");
+      assert.match(href, /^https:\/\/github\.com\/tjmnmk\/AdamSmash\/issues\/new\?title=Nov/);
+      await browser.run("document.querySelector('#instances').scrollIntoView()");
+      await picture('instances');
+      await browser.click('#instances summary');
+    });
+
     await step('the photograph is named and credited', async () => {
       await browser.until("return document.querySelector('.photo.visible') !== null");
       const caption = await browser.run("return document.querySelector('#caption').textContent");

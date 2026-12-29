@@ -44,7 +44,7 @@ Each instance shows:
 - `themes`, `note` and `adminNote` can be given in Czech and English. If a translation is missing, the available text is shown.
 - All values are displayed as plain text, never as HTML.
 - Links open in a new tab with `rel="noopener noreferrer"`.
-- Below the list, an **Add your instance** link opens an email to the administrator (`mailto:`). The subject and body are pre-filled in the current language, with fields for the URL, themes and note. The address is also shown as text, for devices without an email app.
+- To have an instance added, its owner opens an issue on GitHub. A link below the list opens a new issue whose title and text are pre-filled in the current language, with fields for the URL, themes and note. It needs a GitHub account.
 - The administrator checks each instance before adding it, because the page is meant for small children.
 - The box is collapsed by default, so a child is less likely to tap a link. If the list is empty, a short text says so.
 
@@ -203,7 +203,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Project-specific checks: every word has a picture and translations, every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
-**One settings file for own instances:** `public/game.json` holds the title, contact address, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
+**One settings file for own instances:** `public/game.json` holds the title, the link for adding instances, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
 
 ## 7. Supported browsers
 Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS. Fullscreen may be unavailable on iPhone, and the game must work without it.
@@ -212,7 +212,7 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 - [ ] Every key press and touch produces a visible response.
 - [ ] The game works on desktop and mobile, in portrait and landscape.
 - [ ] Switching the language changes both the texts and the voice.
-- [ ] The start screen lists the instances from `instances.json`, and the email link opens a pre-filled message.
+- [ ] The start screen lists the instances from `instances.json`, and the link below them opens a pre-filled GitHub issue.
 - [ ] The website can be added to the home screen on Android and iOS, and launches without the browser toolbar.
 - [ ] After the first complete load, the game starts and plays without an internet connection.
 - [ ] The screen stays on during play and may turn off once the timer runs out.
@@ -237,4 +237,3 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 
 ## 10. Open questions
 1. Where will the voice come from: our own recordings or generated speech?
-2. Which contact address will receive requests to add an instance? Probably one on `kuchtik.eu`. It is `contactEmail` in `game.json`; until it is set, the **Add your instance** link is hidden.

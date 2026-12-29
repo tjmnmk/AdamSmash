@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { mailLink, readInstances } from '../../public/js/instances.js';
+import { issueLink, readInstances } from '../../public/js/instances.js';
 import { currentServiceWorker, expectedServiceWorker } from '../../tools/update-sw.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -76,9 +76,10 @@ test('instances: unsafe entries are dropped and missing translations replaced', 
   assert.deepEqual(readInstances({}, 'en'), []);
 });
 
-test('the email link keeps line breaks and special characters', () => {
-  const link = new URL(mailLink('a@example.org', 'Nová & jiná', 'URL: \nTémata: '));
-  assert.equal(link.pathname, 'a@example.org');
-  assert.equal(link.searchParams.get('subject'), 'Nová & jiná');
-  assert.equal(link.searchParams.get('body'), 'URL: \r\nTémata: ');
+test('the link to a new issue keeps line breaks and special characters', () => {
+  const page = 'https://github.com/someone/game/issues/new';
+  const link = new URL(issueLink(page, 'Nová & jiná', 'URL: \nTémata: '));
+  assert.equal(link.origin + link.pathname, page);
+  assert.equal(link.searchParams.get('title'), 'Nová & jiná');
+  assert.equal(link.searchParams.get('body'), 'URL: \nTémata: ');
 });

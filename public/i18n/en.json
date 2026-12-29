@@ -23,8 +23,9 @@
   "instancesThemes": "Themes",
   "instancesNote": "Note",
   "instancesAdminNote": "Administrator's note",
-  "instancesAdd": "Add your instance",
-  "mailSubject": "AdamSmash: new instance",
-  "mailBody": "Hello,\n\nI would like to add my AdamSmash instance.\n\nURL (https): \nThemes: \nNote: \n",
+  "instancesAdd": "Do you run your own instance and want it listed here?",
+  "instancesIssue": "Open an issue on GitHub",
+  "issueTitle": "New instance",
+  "issueBody": "I would like to add my AdamSmash instance.\n\nURL (https): \nThemes: \nNote (optional): \n",
   "creditsTitle": "Photo credits"
 }

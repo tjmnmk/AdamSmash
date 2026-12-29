@@ -13,7 +13,7 @@ To try it on your computer, run `python3 -m http.server --directory public 8000`
 | Setting | Meaning |
 |---|---|
 | `title` | Name of the game on the start screen |
-| `contactEmail` | Where people send requests to be listed under *Other instances*. Empty hides the link. The address is public. |
+| `newInstanceUrl` | GitHub page where people ask to be listed under *Other instances*. Keep it to send them to the original game; `""` hides the link. |
 | `pictureFolder` | Default folder in `public/assets/pictures/` |
 | `words` | Pictures and names for each letter, in Czech (`cs`) and English (`en`) |
 | `shapes` | What keys such as Enter or the space bar show |
@@ -76,4 +76,10 @@ Put them in a new folder in `public/assets/backgrounds/` and add each one to `ph
 
 ## 7. Get listed
 
-If the original game shows an **Add your instance** link under *Other instances*, use it to send the address and the themes of your version.
+To have your version listed in the original game under *Other instances*, [open an issue on GitHub](https://github.com/tjmnmk/AdamSmash/issues/new) with:
+
+- the address, which must start with `https://`,
+- the themes, for example space, animals or trains,
+- a short note, if you want one.
+
+The administrator looks at each version before adding it, because small children play the game.

@@ -16,7 +16,7 @@
 /**
  * @typedef {object} GameData
  * @property {string} title
- * @property {string} contactEmail
+ * @property {string} newInstanceUrl GitHub page where people ask to be listed
  * @property {string} pictureFolder
  * @property {string} emptyLetterPicture shown for letters without any word
  * @property {string} sleepPicture shown when the timer runs out
@@ -34,6 +34,7 @@ const LANGS = ['cs', 'en'];
 const REACTIONS = ['laugh', 'jump', 'spin', 'fly'];
 const PICTURE = /^([\w-]+\/)?[\w-]+(\.(svg|png|jpg|webp))?$/;
 const PHOTO = /^([\w-]+\/)*[\w-]+\.(jpg|jpeg|png|webp)$/;
+const HTTPS = /^https:\/\/\S+$/;
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 function isObject(value) {
@@ -129,7 +130,7 @@ export function readGameData(raw) {
       problems.push(`${where}: "${file}" is not a valid file name.`);
       return [];
     }
-    if (link && !/^https:\/\/\S+$/.test(link)) {
+    if (link && !HTTPS.test(link)) {
       problems.push(`${where}: "source" must start with https://.`);
       return [];
     }
@@ -159,9 +160,15 @@ export function readGameData(raw) {
     if (shapes[lang].length === 0) problems.push(`shapes: the language "${lang}" is missing.`);
   }
 
+  let newInstanceUrl = text(source, 'newInstanceUrl', 'game.json');
+  if (newInstanceUrl && !HTTPS.test(newInstanceUrl)) {
+    problems.push('game.json: "newInstanceUrl" must start with https://.');
+    newInstanceUrl = '';
+  }
+
   const data = {
     title: text(source, 'title', 'game.json', 'AdamSmash'),
-    contactEmail: text(source, 'contactEmail', 'game.json'),
+    newInstanceUrl,
     pictureFolder: text(source, 'pictureFolder', 'game.json', 'adamsmash'),
     emptyLetterPicture: text(source, 'emptyLetterPicture', 'game.json', 'planet'),
     sleepPicture: text(source, 'sleepPicture', 'game.json', 'sleeping-moon'),

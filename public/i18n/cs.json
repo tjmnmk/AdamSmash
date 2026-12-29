@@ -23,8 +23,9 @@
   "instancesThemes": "Témata",
   "instancesNote": "Poznámka",
   "instancesAdminNote": "Poznámka administrátora",
-  "instancesAdd": "Přidat svou instanci",
-  "mailSubject": "AdamSmash: nová instance",
-  "mailBody": "Dobrý den,\n\nchci přidat svou instanci hry AdamSmash.\n\nURL (https): \nTémata: \nPoznámka: \n",
+  "instancesAdd": "Máte vlastní instanci a chcete ji sem přidat?",
+  "instancesIssue": "Založte ticket na GitHubu",
+  "issueTitle": "Nová instance",
+  "issueBody": "Chci přidat svou instanci hry AdamSmash.\n\nURL (https): \nTémata: \nPoznámka (nepovinná): \n",
   "creditsTitle": "Autoři fotografií"
 }

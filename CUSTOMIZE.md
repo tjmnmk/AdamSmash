@@ -72,19 +72,30 @@ Put them in a new folder in `public/assets/backgrounds/` and add each one to `ph
 - `source` can be left out for your own photographs.
 - About 2000 pixels wide and under 1 MB is enough. Every visitor downloads all of them for offline play.
 
-## 5. Licenses
+## 5. Voice
+
+The Czech names are spoken aloud. Each recording belongs to a picture, not to the name written in `game.json`:
+
+- New pictures without a recording are simply silent.
+- If you only **change the name** of a picture, the voice still says the old one. Replace the recording, or remove it as described below.
+- To add a recording, save it as an MP3 in `public/assets/voice/cs/` (or `en/`) and add its name without `.mp3` to [public/voices.json](public/voices.json). `cow` needs `word-cow.mp3`, `mine/cat.png` needs `word-mine-cat.mp3`, and the digit 5 needs `digit-5.mp3`.
+- To remove a recording, delete both the file and its line in `voices.json`.
+
+`node tools/voices.mjs` lists the recordings that are missing.
+
+## 6. Licenses
 
 - Use only pictures and photographs that you are allowed to publish, and do not remove the credits of those you keep.
 - Write down where each downloaded file comes from in [ASSETS.md](ASSETS.md).
 - Think twice before publishing photographs of children: anyone can open the website.
 
-## 6. Before you publish
+## 7. Before you publish
 
 1. The name and the icon on the home screen are in `public/manifest.webmanifest` and `public/icons/`.
 2. Only on your own web server: run `node tools/update-sw.mjs` after **every** change in `public/` (it needs [Node.js](https://nodejs.org)). It updates the list of files for offline play. Without it, people who have already visited the game keep the old version. GitHub does this for you.
 3. To check your changes on your computer, `node --test tests/unit/*.test.mjs` checks that every picture exists, every word starts with its letter and every photograph is credited.
 
-## 7. Get listed
+## 8. Get listed
 
 To have your version listed in the original game under *Other instances*, [open an issue on GitHub](https://github.com/tjmnmk/AdamSmash/issues/new) with:
 

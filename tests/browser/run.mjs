@@ -62,25 +62,6 @@ async function holdExit(browser, hold = 2300) {
   await browser.pointer([middle], { hold });
 }
 
-/** A short silent WAV file. Browsers recognise it whatever its name says. */
-function silence() {
-  const samples = 800;
-  const wav = Buffer.alloc(44 + samples * 2);
-  wav.write('RIFF', 0);
-  wav.writeUInt32LE(36 + samples * 2, 4);
-  wav.write('WAVEfmt ', 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20); // PCM
-  wav.writeUInt16LE(1, 22); // one channel
-  wav.writeUInt32LE(8000, 24); // samples per second
-  wav.writeUInt32LE(16000, 28); // bytes per second
-  wav.writeUInt16LE(2, 32); // bytes per sample
-  wav.writeUInt16LE(16, 34); // bits per sample
-  wav.write('data', 36);
-  wav.writeUInt32LE(samples * 2, 40);
-  return wav;
-}
-
 /** Independent parts, each with its own browser and server, that run at the same time. */
 const PARTS = {
   async play({ browser, url, step, picture }) {
@@ -298,7 +279,6 @@ const PARTS = {
       await browser.click(CZECH);
       assert.equal(await browser.run(hidden), true);
       replaced.set('voices.json', '{ "cs": ["word-earth"], "en": [] }');
-      replaced.set('assets/voice/cs/word-earth.mp3', silence());
       await open(browser, url);
       assert.equal(await browser.run(hidden), false);
       await picture('voice');

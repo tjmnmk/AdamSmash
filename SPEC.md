@@ -172,6 +172,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Voice: pre-made MP3 files for each language (words, digits, shapes). It is optional and on by default. The setting is shown only when the current language has recordings.
 - A word that has started is always finished. After it, only the most recently pressed one is said and the others are skipped, so the voice neither cuts words off nor falls behind.
 - A held key says its word only once.
+- The Czech recordings are generated with the synthetic voice "Jirka" (see [ASSETS.md](ASSETS.md)). There are no English recordings yet.
 - If a voice clip is missing, only the effect is played.
 - `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/cs/` and `en/` and listed in `public/voices.json`.
 
@@ -207,7 +208,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - On every push to `main`, once all checks pass: deployment to GitHub Pages, with a freshly generated file list in `sw.js`.
 - The tools come from the Alpine Linux repository in a container, not from the npm registry, and only actions made by GitHub are used. A stable Alpine release is used, so the tools do not change unexpectedly.
 - Forks can use the same workflow to publish their own version. The browser tests expect the original words, so they run only in the original repository.
-- Project-specific checks: every letter (including the Czech accented ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one; every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
+- Project-specific checks: every letter (including the Czech accented ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one (only in the original repository, so that forks can add silent words); every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
 **One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
@@ -243,4 +244,4 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 | [weic2211a](https://esawebb.org/images/weic2211a/) | Galaxie Kolo od vozu | Cartwheel Galaxy |
 
 ## 10. Open questions
-1. Where will the voice come from: our own recordings or generated speech?
+1. Which voice will say the English words?

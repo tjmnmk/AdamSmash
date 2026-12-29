@@ -62,6 +62,12 @@ for (const lang of ['cs', 'en']) {
       t.skip('there are no recordings yet');
       return;
     }
+    // Forks with their own words may leave them silent and still be published.
+    const repository = process.env.GITHUB_REPOSITORY ?? 'tjmnmk/AdamSmash';
+    if (repository !== 'tjmnmk/AdamSmash') {
+      t.skip('only the original game needs all recordings');
+      return;
+    }
     const missing = needed.filter((clip) => !listed.includes(clip));
     assert.deepEqual(missing, [], `run: node tools/voices.mjs ${lang}`);
   });

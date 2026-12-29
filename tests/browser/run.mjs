@@ -89,7 +89,7 @@ const PARTS = {
       assert.equal(await read('#photo-name'), 'Mlhovina Carina');
       assert.equal(
         await read('#photo-credit'),
-        'Fotka na pozadí: Mlhovina Carina · NASA, ESA, CSA, and STScI · CC BY 4.0',
+        'Fotka na pozadí: NASA, ESA, CSA, and STScI · CC BY 4.0',
       );
       await sleep(3200);
       await picture('start');
@@ -231,9 +231,9 @@ const PARTS = {
       assert.equal(await browser.run(opacity), '0 0');
       await holdExit(browser);
       await sleep(1700);
-      assert.equal(await browser.run(opacity), '0 1', 'the start screen keeps the credit');
+      assert.equal(await browser.run(opacity), '1 1', 'the start screen keeps the caption');
       await browser.click('#play');
-      await sleep(1700);
+      await sleep(300);
       assert.equal(await browser.run(opacity), '1 1');
     });
 

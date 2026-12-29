@@ -76,16 +76,17 @@ export class Background {
     back.src = `assets/backgrounds/${photo.file}`;
   }
 
-  /** On the start screen only the credit stays, so it repeats the name. */
   writeCaption() {
     const photo = this.photos[this.index];
     if (!photo) return;
-    const name = photo.name[this.lang];
-    this.nameElement.textContent = name;
-    this.creditElement.textContent = `${this.label}: ${[name, photoCredit(photo)].filter(Boolean).join(' · ')}`;
+    this.nameElement.textContent = photo.name[this.lang];
+    this.creditElement.textContent = `${this.label}: ${photoCredit(photo)}`;
   }
 
-  /** The credit has to be readable with each photograph, so it appears with the name. */
+  /**
+   * During the game the caption is shown only for a while; the start screen always has it.
+   * The credit has to be readable with each photograph, so it appears with the name.
+   */
   showCaption() {
     clearTimeout(this.captionTimer);
     const elements = [this.nameElement, this.creditElement];

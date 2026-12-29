@@ -225,12 +225,7 @@ body.playing #caption {
 #photo-name {
   font-size: clamp(1.1rem, 3.5vw, 1.8rem);
   font-weight: 700;
-  opacity: 0;
   transition: opacity 1.5s;
-}
-
-#photo-name.visible {
-  opacity: 1;
 }
 
 #photo-credit {
@@ -239,6 +234,7 @@ body.playing #caption {
   transition: opacity 1.5s;
 }
 
+body.playing #photo-name:not(.visible),
 body.playing #photo-credit:not(.visible) {
   opacity: 0;
 }

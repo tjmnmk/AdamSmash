@@ -151,7 +151,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Space is the primary background: real space photographs with twinkling stars drawn over them on the canvas.
 - The photographs change with a slow cross-fade, every 60 seconds by default. The change does not depend on input.
 - At the start of the game and after each change, a caption at the bottom of the screen says what the photograph shows, in the current language (for example "Mlhovina Carina" / "Carina Nebula"), with its full credit line in small, legible type. Both fade together after about 8 seconds, so that the credit does not seem to be about the whole game.
-- The credit line begins with "Background photo" and the photograph's name. It stays visible on the start screen, which also lists all credits with links.
+- The credit line begins with "Background photo". On the start screen the name and the credit stay visible all the time, and all credits are listed with links.
 - Photographs are cropped to fit the screen and darkened slightly.
 - The stars drift slowly in layers (parallax). With reduced motion enabled, they stay still.
 - Planets appear among the random objects, alongside the basic shapes.

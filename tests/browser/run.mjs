@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { availableParallelism } from 'node:os';
 import { extname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { readGameData } from '../../public/js/game-data.js';
@@ -67,7 +68,7 @@ async function holdExit(browser, hold = 2300) {
   await browser.pointer([middle], { hold });
 }
 
-/** Independent parts, each with its own browser and server, that run at the same time. */
+/** Independent parts, each with its own browser and server, so they can run at the same time. */
 const PARTS = {
   async play({ browser, url, step, picture }) {
     await step('the start screen loads and remembers the language', async () => {
@@ -603,7 +604,15 @@ const PARTS = {
       await browser.run(
         'navigator.serviceWorker.ready.then(() => { window.offlineReady = true; })',
       );
-      await browser.until('return window.offlineReady === true');
+      try {
+        // Saving the whole game takes a while on a slow computer.
+        await browser.until('return window.offlineReady === true', 'the game is not saved', 30);
+      } catch (error) {
+        const state = await browser.run(`
+          return navigator.serviceWorker.getRegistration().then((registration) =>
+            registration ? (registration.installing?.state ?? 'not saving') : 'saving failed');`);
+        throw new Error(`${error.message} (${state})`);
+      }
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
       await open(browser, `${url}?sw`);
@@ -640,12 +649,27 @@ async function check(name, part, port) {
   }
 }
 
+/** More browsers than processor cores would only slow each other down and miss time limits. */
+const AT_ONCE = Math.max(2, availableParallelism());
+
+/** @param {string} name of the browser */
+async function checkAll(name) {
+  const waiting = [...Object.keys(PARTS).entries()];
+  const results = [];
+  const work = async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) {
+      const [index, part] = next;
+      results[index] = await check(name, part, 9515 + index);
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, work));
+  return results;
+}
+
 mkdirSync(RESULTS, { recursive: true });
 const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(BROWSERS);
 for (const name of names) {
-  const results = await Promise.all(
-    Object.keys(PARTS).map((part, index) => check(name, part, 9515 + index)),
-  );
+  const results = await checkAll(name);
   console.log([name, ...results.flatMap((result) => result.lines)].join('\n'));
   if (results.some((result) => result.failed)) process.exitCode = 1;
 }

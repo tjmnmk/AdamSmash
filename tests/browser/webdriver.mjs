@@ -105,8 +105,8 @@ export class Browser {
   }
 
   /** Waits until the script returns something truthy. */
-  async until(script, message = script) {
-    for (let attempt = 0; attempt < 100; attempt += 1) {
+  async until(script, message = script, seconds = 10) {
+    for (let attempt = 0; attempt < seconds * 10; attempt += 1) {
       const value = await this.run(script);
       if (value) return value;
       await sleep(100);

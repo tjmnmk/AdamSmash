@@ -337,10 +337,20 @@ function maybeGuest(key) {
   }
 }
 
+/** Whether this game has been in fullscreen, so it should return there. */
+let hadFullscreen = false;
+
 async function enterFullscreen() {
+  const page = document.documentElement;
+  /** @type {FullscreenOptions} */
+  const options = { navigationUI: 'hide' };
+  // Firefox: keeps Esc and shortcuts such as Ctrl+W inside the game.
+  const locked = /** @type {FullscreenOptions} */ ({ ...options, keyboardLock: 'browser' });
   try {
-    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    // Chrome and Edge only: keeps system shortcuts inside the game.
+    // A browser that knows the lock but cannot do it refuses the whole request.
+    await page.requestFullscreen(locked).catch(() => page.requestFullscreen(options));
+    hadFullscreen = true;
+    // Chrome and Edge: the same, and also shortcuts of the system.
     if ('keyboard' in navigator) {
       const keyboard = /** @type {{ lock?: () => Promise<void> }} */ (navigator.keyboard);
       await keyboard.lock?.();
@@ -350,8 +360,14 @@ async function enterFullscreen() {
   }
 }
 
+/** A child who gets out of fullscreen is taken back by the next press. */
+function returnToFullscreen() {
+  if (playing && hadFullscreen && !document.fullscreenElement) enterFullscreen();
+}
+
 function startGame() {
   playing = true;
+  hadFullscreen = false;
   startedAt = Date.now();
   document.body.classList.add('playing');
   startScreen.hidden = true;
@@ -392,6 +408,8 @@ const keyId = (event) => event.code || event.key;
 window.addEventListener('keydown', (event) => {
   if (!playing) return;
   event.preventDefault();
+  // Browsers do not allow Esc to open fullscreen; holding it is the way out.
+  if (event.key !== 'Escape') returnToFullscreen();
   const press = heldKeys.down(keyId(event), event.repeat, performance.now());
   if (!press) return;
   if (asleep) {
@@ -435,6 +453,8 @@ window.addEventListener('pointermove', (event) => {
 });
 
 window.addEventListener('pointerup', (event) => {
+  // A finger may open fullscreen only when it is lifted.
+  returnToFullscreen();
   if (event.pointerType !== 'mouse') trails.delete(event.pointerId);
 });
 window.addEventListener('pointercancel', (event) => trails.delete(event.pointerId));

@@ -241,6 +241,20 @@ const PARTS = {
       assert.match(await browser.run(LAST), /^(letter|digit|shape):/);
     });
 
+    await step('Esc keeps fullscreen, and a press returns to it when it is lost', async () => {
+      const full = 'return document.fullscreenElement !== null';
+      await browser.until(full);
+      await browser.press('\uE00C');
+      await sleep(700);
+      assert.equal(await browser.run(full), true, 'Esc has left fullscreen');
+      for (const press of [() => browser.press('k'), () => browser.pointer([[400, 300]])]) {
+        await browser.run('return document.exitFullscreen()');
+        await browser.until('return document.fullscreenElement === null');
+        await press();
+        await browser.until(full, 'the press has not returned to fullscreen');
+      }
+    });
+
     await step('typing kuchtik calls the hidden guest', async () => {
       for (const key of 'kuchtik') await browser.press(key);
       assert.equal(

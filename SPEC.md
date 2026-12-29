@@ -221,7 +221,8 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - No rapid flashing: at most 3 flashes per second.
 - The system's reduced motion setting is respected.
 - No links are shown during the game. Links to other instances appear only on the start screen, in a collapsed box.
-- Chrome and Edge on desktop: the Keyboard Lock API is used in fullscreen. System shortcuts cannot be blocked in other browsers.
+- The keyboard is locked in fullscreen where the browser allows it. Firefox 151 and later (`requestFullscreen` with `keyboardLock`): Esc and shortcuts of the browser. Chrome and Edge on desktop (Keyboard Lock API): also some shortcuts of the system. No web page can block all of them, for example Ctrl+Alt+Del.
+- If the child still gets out of fullscreen, the next key or tap returns there. Parents leave with the exit button.
 - Mobile: the help text for parents recommends app pinning (Android) or Guided Access (iOS).
 
 ## 6. Technology

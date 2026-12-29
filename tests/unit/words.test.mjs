@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readGameData } from '../../public/js/game-data.js';
 import { GuestCounter } from '../../public/js/guests.js';
-import { letterClip } from '../../public/js/sound.js';
 import { Words, baseLetters } from '../../public/js/words.js';
 
 // Own words, so that the tests also pass for people who change game.json.
@@ -55,10 +54,7 @@ test('taps work even without any words', () => {
   assert.equal(empty.random('cs', () => 0).type, 'shape');
 });
 
-test('names of recordings contain only plain characters', () => {
-  assert.equal(letterClip('Z'), 'letter-z');
-  assert.equal(letterClip('Č'), 'letter-c-hacek');
-  assert.equal(letterClip('Ů'), 'letter-u-krouzek');
+test('diacritics can be left out', () => {
   assert.equal(baseLetters('Kuchtík'), 'Kuchtik');
 });
 

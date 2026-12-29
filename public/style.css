@@ -160,6 +160,7 @@ legend {
   flex: 1;
 }
 
+.voice,
 .night,
 .timer {
   display: flex;

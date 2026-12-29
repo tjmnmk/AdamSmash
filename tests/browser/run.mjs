@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { ALPHABET } from '../../tools/voices.mjs';
+import { ALPHABET } from '../alphabet.mjs';
 import { BROWSERS, Browser } from './webdriver.mjs';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
@@ -60,6 +60,25 @@ async function holdExit(browser, hold = 2300) {
     const box = document.querySelector('#exit').getBoundingClientRect();
     return [box.x + box.width / 2, box.y + box.height / 2];`);
   await browser.pointer([middle], { hold });
+}
+
+/** A short silent WAV file. Browsers recognise it whatever its name says. */
+function silence() {
+  const samples = 800;
+  const wav = Buffer.alloc(44 + samples * 2);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + samples * 2, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); // PCM
+  wav.writeUInt16LE(1, 22); // one channel
+  wav.writeUInt32LE(8000, 24); // samples per second
+  wav.writeUInt32LE(16000, 28); // bytes per second
+  wav.writeUInt16LE(2, 32); // bytes per sample
+  wav.writeUInt16LE(16, 34); // bits per sample
+  wav.write('data', 36);
+  wav.writeUInt32LE(samples * 2, 40);
+  return wav;
 }
 
 /** Independent parts, each with its own browser and server, that run at the same time. */
@@ -260,6 +279,49 @@ const PARTS = {
       for (const key of ['k', 'z', '3']) await browser.press(key);
       await sleep(3500);
       await picture('night');
+    });
+  },
+
+  async voice({ browser, url, step, picture, replaced }) {
+    const hidden = "return document.querySelector('.voice').hidden";
+    const countWords = `
+      window.wordsSaid = 0;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function () {
+        window.wordsSaid += 1;
+        start.call(this);
+      };`;
+
+    await step('the voice can be chosen only in a language with recordings', async () => {
+      replaced.set('voices.json', '{ "cs": [], "en": [] }');
+      await open(browser, url);
+      await browser.click(CZECH);
+      assert.equal(await browser.run(hidden), true);
+      replaced.set('voices.json', '{ "cs": ["word-earth"], "en": [] }');
+      replaced.set('assets/voice/cs/word-earth.mp3', silence());
+      await open(browser, url);
+      assert.equal(await browser.run(hidden), false);
+      await picture('voice');
+      await browser.click('input[name="lang"][value="en"]');
+      assert.equal(await browser.run(hidden), true);
+      await browser.click(CZECH);
+    });
+
+    await step('the voice says a word unless it is switched off', async () => {
+      await browser.run(countWords);
+      await browser.click('#play');
+      await browser.press('z');
+      await browser.until('return window.wordsSaid === 1');
+
+      await holdExit(browser);
+      await browser.click('#voice');
+      await open(browser, url);
+      assert.equal(await browser.run("return document.querySelector('#voice').checked"), false);
+      await browser.run(countWords);
+      await browser.click('#play');
+      await browser.press('z');
+      await sleep(1000);
+      assert.equal(await browser.run('return window.wordsSaid'), 0);
     });
   },
 

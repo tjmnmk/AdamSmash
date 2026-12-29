@@ -2,15 +2,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readGameData } from '../public/js/game-data.js';
-import { letterClip, wordClip } from '../public/js/sound.js';
+import { wordClip } from '../public/js/sound.js';
 
 const PUBLIC = new URL('../public/', import.meta.url);
-
-/** The letters on the keyboards of both languages. */
-export const ALPHABET = {
-  cs: [...'AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVWXYÝZŽ'],
-  en: [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],
-};
 
 /** @param {string} lang @param {string} clip */
 export const recordingFile = (lang, clip) => new URL(`assets/voice/${lang}/${clip}.mp3`, PUBLIC);
@@ -32,9 +26,6 @@ export function neededRecordings(data, lang) {
     }
     needed.set(clip, text);
   };
-  for (const letter of new Set([...ALPHABET[lang], ...data.words[lang].keys()])) {
-    add(letterClip(letter), letter);
-  }
   for (let digit = 0; digit <= 9; digit += 1) add(`digit-${digit}`, String(digit));
   for (const { picture, name } of [...data.words[lang].values(), data.shapes[lang]].flat()) {
     add(wordClip(picture), name);
@@ -44,7 +35,7 @@ export function neededRecordings(data, lang) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { data } = readGameData(JSON.parse(readFileSync(new URL('game.json', PUBLIC), 'utf8')));
-  const langs = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(ALPHABET);
+  const langs = process.argv.length > 2 ? process.argv.slice(2) : ['cs', 'en'];
   for (const lang of langs) {
     const needed = [...neededRecordings(data, lang)];
     const missing = needed.filter(([clip]) => !existsSync(recordingFile(lang, clip)));

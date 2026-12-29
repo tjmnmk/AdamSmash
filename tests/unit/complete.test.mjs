@@ -1,12 +1,13 @@
 // Checks that nothing is missing: every key has a picture and, once there are any
-// recordings, a voice.
+// recordings, every name has a voice.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { pictureUrl, readGameData } from '../../public/js/game-data.js';
 import { wordClip } from '../../public/js/sound.js';
 import { Words } from '../../public/js/words.js';
-import { ALPHABET, neededRecordings, recordingFile } from '../../tools/voices.mjs';
+import { neededRecordings, recordingFile } from '../../tools/voices.mjs';
+import { ALPHABET } from '../alphabet.mjs';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, PUBLIC), 'utf8'));
@@ -44,7 +45,7 @@ for (const lang of ['cs', 'en']) {
     for (const shape of data.shapes[lang]) checkPicture(shape.picture, 'other keys');
   });
 
-  test(`${lang}: every key has a voice`, (t) => {
+  test(`${lang}: every digit and name has a voice`, (t) => {
     const needed = [...neededRecordings(data, lang).keys()];
     const listed = readJson('voices.json')[lang];
     const folder = new URL('./', recordingFile(lang, 'any'));

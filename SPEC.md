@@ -26,7 +26,7 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 ### Start screen
 - A **Play** button that enables sound and enters fullscreen where the device supports it.
 - An **Install as an app** button, shown only where it can help. In Chrome, Edge and other Chromium browsers it opens the browser's installation dialog. On iPhone and iPad and in Firefox, where websites cannot do that, a small window with an OK button explains how to install the game, or which browser to use instead. It is hidden in the installed game.
-- Settings: language, volume, night mode and timer. They are remembered on the device.
+- Settings: language, volume, voice, night mode and timer. They are remembered on the device.
 - An **Other instances** box (see below).
 - A link to the source code on GitHub at the very bottom.
 
@@ -55,8 +55,8 @@ Each instance shows:
 | Input | Response |
 |---|---|
 | Letter key | Picture of something starting with that letter, with the letter and its name (see *Letters and words*) |
-| Digit key | Digit with that many stars below it, spoken aloud |
-| Any other key | Random shape and its spoken name |
+| Digit key | Digit with that many stars below it |
+| Any other key | Random shape with its name |
 | Tap or click on an empty place | Random letter picture, shape or digit at the touched position |
 | Tap or click on a picture | The picture reacts (see *Reactions to a tap*) |
 | Finger drag, or mouse movement with or without a button pressed | White and golden trail, like the tail of a comet |
@@ -65,11 +65,11 @@ Each instance shows:
 - Holding a key down reacts again at most four times per second.
 - Multiple simultaneous touches are supported.
 - Objects disappear after 5 seconds, and at most 8 are on screen. An object that a new one would cover fades out early.
-- A new voice clip interrupts the previous one, so sounds do not pile up.
+- The voice says what appears, if it is turned on (see *Sound*).
 
 ### Reactions to a tap
 - Each picture has one of four reactions: it **laughs** (wiggles), **jumps**, **spins** or **flies away** upwards. Earth laughs, the frog jumps, Saturn spins, the rocket flies away. Pictures without a set reaction, and digits, laugh.
-- Reactions have no sounds of their own, because those were distracting. A tap plays the same quiet note as a key, and the voice repeats the letter and the name.
+- Reactions have no sounds of their own, because those were distracting. A tap plays the same quiet note as a key, and the voice says the name or the digit again.
 - Each picture reacts only once. The next tap on it brings a new picture, as on an empty place, and the old one fades out. Until then, it stays for at least 2.5 seconds after reacting, unless it flew away.
 - With reduced motion enabled, the picture only fades slightly and back, or fades out instead of flying away.
 
@@ -92,12 +92,12 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 
 - The large letter is the dominant text, with the full name in smaller type below it.
 - Both are drawn inside the picture when they fit legibly; otherwise the name goes directly below the picture.
-- The voice says the letter and then the name: "Z – Země".
+- The voice says only the name ("Země"), not the letter, to keep up with fast pressing.
 - When a letter has several words, one is picked at random.
 - Space is the main theme, joined by chess pieces and two parrots: a kakariki and a budgie. Letters without any of these use another animal or object. Everything floats in space.
 - Chess pieces are drawn as large, friendly figures. The parrots are recognisable by species: a green kakariki with a red forehead, and a green and yellow budgie with barred wings.
 - An accented letter without its own word uses the word of its base letter (`Ě` → `E`), but the typed letter is displayed.
-- Letters with no word (Czech `Q`, `W`) appear on a plain planet, and only the letter is spoken.
+- Letters with no word (Czech `Q`, `W`) appear on a plain planet, and the voice says nothing.
 
 **Word list (proposal):**
 
@@ -168,8 +168,10 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Texts are stored in `cs.json` and `en.json`.
 
 ## 4. Sound
-- Voice: pre-made MP3 files for each language (letters, words, digits, shapes).
 - Effects: generated with the Web Audio API.
+- Voice: pre-made MP3 files for each language (words, digits, shapes). It is optional and on by default. The setting is shown only when the current language has recordings.
+- A word that has started is always finished. After it, only the most recently pressed one is said and the others are skipped, so the voice neither cuts words off nor falls behind.
+- A held key says its word only once.
 - If a voice clip is missing, only the effect is played.
 - `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/cs/` and `en/` and listed in `public/voices.json`.
 
@@ -205,7 +207,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - On every push to `main`, once all checks pass: deployment to GitHub Pages, with a freshly generated file list in `sw.js`.
 - The tools come from the Alpine Linux repository in a container, not from the npm registry, and only actions made by GitHub are used. A stable Alpine release is used, so the tools do not change unexpectedly.
 - Forks can use the same workflow to publish their own version. The browser tests expect the original words, so they run only in the original repository.
-- Project-specific checks: every letter (including the Czech accented ones), digit and other key has a picture; once a language has its first recording, every one of them must have a voice too; every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
+- Project-specific checks: every letter (including the Czech accented ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one; every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
 **One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.

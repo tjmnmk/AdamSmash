@@ -10,18 +10,6 @@ const LOUDEST = 0.5;
 
 const LULLABY = [392, 329.63, 392, 329.63, 293.66, 329.63, 261.63];
 
-/** @type {Record<string, string>} */
-const ACCENTS = { '\u030c': '-hacek', '\u0301': '-carka', '\u030a': '-krouzek' };
-
-/**
- * File name of the recording of a letter: "Č" is "letter-c-hacek".
- * @param {string} letter
- */
-export function letterClip(letter) {
-  const plain = [...letter.normalize('NFD').toLowerCase()];
-  return `letter-${plain.map((mark) => ACCENTS[mark] ?? mark).join('')}`;
-}
-
 /**
  * File name of the recording of a word: "earth" is "word-earth".
  * @param {string} picture
@@ -48,7 +36,13 @@ export class Sound {
     this.buffers = new Map();
     /** @type {AudioBufferSourceNode | null} */
     this.voice = null;
-    this.speech = 0;
+    /** Says words only when a parent wants it. */
+    this.voiceOn = true;
+    this.speaking = false;
+    /** Address of the recording to play after the current one. @type {string | null} */
+    this.next = null;
+    /** Changes when the game ends, so that nothing continues in the next one. */
+    this.session = 0;
   }
 
   /** Browsers allow sound only after a user action, so call this from one. */
@@ -65,8 +59,11 @@ export class Sound {
   }
 
   stop() {
-    this.speech += 1;
-    this.stopVoice();
+    this.session += 1;
+    this.speaking = false;
+    this.next = null;
+    this.voice?.stop();
+    this.voice = null;
     // Closing also drops tones planned for later, such as the rest of the lullaby.
     this.context?.close().catch(() => {});
     this.context = null;
@@ -140,42 +137,47 @@ export class Sound {
 
   /** Says good night. Played while calm, which is an octave lower. */
   lullaby() {
+    this.next = null;
     for (const [index, note] of LULLABY.entries()) {
       this.tone(note * 2, note * 2, 0.5 + index * 0.9, 1.1, 0.4);
     }
   }
 
   /**
-   * Plays the recordings one after another. Those that do not exist are skipped.
+   * Says a word if it is recorded. A word is always finished, and after it only the
+   * latest one is said, so the voice keeps up even with fast pressing.
    * @param {Lang} lang
-   * @param {string[]} names
+   * @param {string} name
    */
-  async speak(lang, names) {
-    this.speech += 1;
-    const speech = this.speech;
-    this.stopVoice();
-    for (const name of names.filter((clip) => this.clips[lang].has(clip))) {
-      try {
-        const buffer = await this.load(`assets/voice/${lang}/${name}.mp3`);
-        if (speech !== this.speech || !this.context || !this.output || !buffer) return;
-        const source = this.context.createBufferSource();
-        source.buffer = buffer;
-        source.connect(this.output);
-        this.voice = source;
-        await new Promise((resolve) => {
-          source.onended = resolve;
-          source.start();
-        });
-        if (speech !== this.speech) return;
-      } catch {
-        // A broken recording must not stop the game.
-      }
+  async say(lang, name) {
+    if (!this.voiceOn || !this.clips[lang].has(name)) return;
+    this.next = `assets/voice/${lang}/${name}.mp3`;
+    if (this.speaking) return;
+    const { session } = this;
+    this.speaking = true;
+    while (this.next) {
+      const url = this.next;
+      this.next = null;
+      // A broken recording must not stop the game.
+      await this.play(url).catch(() => {});
+      if (session !== this.session) return;
     }
+    this.speaking = false;
   }
 
-  stopVoice() {
-    this.voice?.stop();
-    this.voice = null;
+  /** Plays a recording to its end. @param {string} url */
+  async play(url) {
+    const { session } = this;
+    const buffer = await this.load(url);
+    if (session !== this.session || !this.context || !this.output || !buffer) return;
+    const source = this.context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.output);
+    this.voice = source;
+    await new Promise((resolve) => {
+      source.onended = resolve;
+      source.start();
+    });
   }
 
   /** @param {string} url */

@@ -5,7 +5,7 @@ import { HeldKeys } from './held-keys.js';
 import { setUpInstall } from './install.js';
 import { issueLink, readInstances } from './instances.js';
 import { Background, photoCredit } from './photos.js';
-import { Sound, letterClip, wordClip } from './sound.js';
+import { Sound, wordClip } from './sound.js';
 import { Stage } from './stage.js';
 import { ScreenLight } from './wake-lock.js';
 import { Words, pick } from './words.js';
@@ -34,6 +34,7 @@ const startScreen = find('#start', HTMLElement);
 const playButton = find('#play', HTMLButtonElement);
 const exitButton = find('#exit', HTMLButtonElement);
 const volumeInput = find('#volume', HTMLInputElement);
+const voiceInput = find('#voice', HTMLInputElement);
 const nightInput = find('#night', HTMLInputElement);
 const timerSelect = find('#timer', HTMLSelectElement);
 const canvas = find('#stage', HTMLCanvasElement);
@@ -110,6 +111,8 @@ function setLang(newLang) {
     const minutes = Number(option.value);
     option.textContent = minutes === 0 ? text('timerOff') : `${minutes} ${text('timerMinutes')}`;
   }
+  // Without recordings the choice would do nothing.
+  find('.voice', HTMLElement).hidden = sound.clips[lang].size === 0;
   background.setLang(lang, text('photoLabel'));
   renderInstances();
   renderCredits();
@@ -215,15 +218,10 @@ function applyMood() {
 
 /* ---------- Game ---------- */
 
-/** @param {Content} content */
-function speak(content) {
-  if ('digit' in content) {
-    sound.speak(lang, [`digit-${content.digit}`]);
-    return;
-  }
-  const clips = content.letter ? [letterClip(content.letter)] : [];
-  if (content.name) clips.push(wordClip(content.picture));
-  sound.speak(lang, clips);
+/** Says the digit or the name, never the letter. @param {Content} content */
+function say(content) {
+  if ('digit' in content) sound.say(lang, `digit-${content.digit}`);
+  else if (content.name) sound.say(lang, wordClip(content.picture));
 }
 
 /** @param {Input} input @returns {Content} */
@@ -238,15 +236,16 @@ function chooseContent(input) {
 /**
  * @param {Input} input
  * @param {{ x: number, y: number }} [at]
+ * @returns {Content} what has appeared
  */
 function react(input, at) {
   const content = chooseContent(input);
   sound.pop();
   stage.show(content, at);
-  speak(content);
   if ('digit' in content) canvas.dataset.last = `digit:${content.digit}`;
   else if (content.letter) canvas.dataset.last = `letter:${content.letter}:${content.picture}`;
   else canvas.dataset.last = `shape:${content.picture}`;
+  return content;
 }
 
 /** @param {Content} content @returns {Reaction} */
@@ -262,7 +261,7 @@ function tapPicture(place) {
   const tapped = stage.tap(place, chooseReaction);
   if (!tapped) return false;
   sound.pop();
-  speak(tapped.content);
+  say(tapped.content);
   canvas.dataset.last = `tap:${tapped.reaction}`;
   return true;
 }
@@ -337,8 +336,11 @@ window.addEventListener('keydown', (event) => {
     stage.glimmer();
     return;
   }
-  react(words.key(event.key, lang));
-  if (press === 'press') maybeGuest(event.key);
+  const content = react(words.key(event.key, lang));
+  if (press === 'press') {
+    say(content);
+    maybeGuest(event.key);
+  }
 });
 
 window.addEventListener('keyup', (event) => {
@@ -356,7 +358,7 @@ window.addEventListener('pointerdown', (event) => {
     return;
   }
   trails.set(event.pointerId, place);
-  if (!tapPicture(place)) react(words.random(lang), place);
+  if (!tapPicture(place)) say(react(words.random(lang), place));
   maybeGuest();
 });
 
@@ -448,6 +450,13 @@ async function main() {
   volumeInput.addEventListener('input', () => {
     sound.setVolume(Number(volumeInput.value) / 100);
     settings.set('volume', volumeInput.value);
+  });
+
+  voiceInput.checked = settings.get('voice') !== 'off';
+  sound.voiceOn = voiceInput.checked;
+  voiceInput.addEventListener('change', () => {
+    sound.voiceOn = voiceInput.checked;
+    settings.set('voice', voiceInput.checked ? 'on' : 'off');
   });
 
   nightInput.checked = settings.get('night') === 'on';

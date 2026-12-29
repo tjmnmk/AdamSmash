@@ -297,6 +297,7 @@ function startGame() {
   exitButton.hidden = false;
   window.scrollTo(0, 0);
   sound.start();
+  background.showCaption();
   applyMood();
   enterFullscreen();
   screenLight.keepOn();

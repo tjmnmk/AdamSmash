@@ -236,6 +236,11 @@ body.playing #caption {
 #photo-credit {
   font-family: system-ui, sans-serif;
   font-size: 0.75rem;
+  transition: opacity 1.5s;
+}
+
+body.playing #photo-credit:not(.visible) {
+  opacity: 0;
 }
 
 #exit {

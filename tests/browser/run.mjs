@@ -224,6 +224,19 @@ const PARTS = {
       await picture('guest');
     });
 
+    await step('the caption shows at the start of the game and then disappears', async () => {
+      const opacity = `
+        return ['#photo-name', '#photo-credit'].map(
+          (id) => getComputedStyle(document.querySelector(id)).opacity).join(' ');`;
+      assert.equal(await browser.run(opacity), '0 0');
+      await holdExit(browser);
+      await sleep(1700);
+      assert.equal(await browser.run(opacity), '0 1', 'the start screen keeps the credit');
+      await browser.click('#play');
+      await sleep(1700);
+      assert.equal(await browser.run(opacity), '1 1');
+    });
+
     await step('only a long hold exits', async () => {
       await holdExit(browser, 300);
       await sleep(2200);

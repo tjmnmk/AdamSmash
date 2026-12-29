@@ -2,7 +2,7 @@
 /** @typedef {import('./game-data.js').Photo} Photo */
 
 const CHANGE_EVERY = 60_000;
-const NAME_VISIBLE = 8_000;
+const CAPTION_VISIBLE = 8_000;
 
 /** @param {Photo} photo @param {string} separator */
 export function photoCredit(photo, separator = ' · ') {
@@ -30,7 +30,7 @@ export class Background {
     this.lang = 'en';
     this.label = '';
     /** @type {number | undefined} */
-    this.nameTimer = undefined;
+    this.captionTimer = undefined;
   }
 
   /** @param {readonly Photo[]} photos */
@@ -66,7 +66,7 @@ export class Background {
       this.front = 1 - this.front;
       this.index = index;
       this.writeCaption();
-      this.showName();
+      this.showCaption();
     };
     // A photograph that cannot be loaded is skipped next time.
     back.onerror = () => {
@@ -76,7 +76,7 @@ export class Background {
     back.src = `assets/backgrounds/${photo.file}`;
   }
 
-  /** The large name fades, so the credit repeats it. Alone it would seem to be about the game. */
+  /** On the start screen only the credit stays, so it repeats the name. */
   writeCaption() {
     const photo = this.photos[this.index];
     if (!photo) return;
@@ -85,11 +85,13 @@ export class Background {
     this.creditElement.textContent = `${this.label}: ${[name, photoCredit(photo)].filter(Boolean).join(' · ')}`;
   }
 
-  showName() {
-    clearTimeout(this.nameTimer);
-    this.nameElement.classList.add('visible');
-    this.nameTimer = setTimeout(() => {
-      this.nameElement.classList.remove('visible');
-    }, NAME_VISIBLE);
+  /** The credit has to be readable with each photograph, so it appears with the name. */
+  showCaption() {
+    clearTimeout(this.captionTimer);
+    const elements = [this.nameElement, this.creditElement];
+    for (const element of elements) element.classList.add('visible');
+    this.captionTimer = setTimeout(() => {
+      for (const element of elements) element.classList.remove('visible');
+    }, CAPTION_VISIBLE);
   }
 }

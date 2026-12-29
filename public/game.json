@@ -228,9 +228,7 @@
         "cs": "Mezi hvězdami (AI)",
         "en": "Among the Stars (AI)",
         "ru": "Среди звёзд (AI)"
-      },
-      "credit": "Made by AI for AdamSmash",
-      "license": "Beerware"
+      }
     },
     {
       "file": "adamsmash/twinkle.mp3",
@@ -238,9 +236,7 @@
         "cs": "Twinkle, Twinkle, Little Star (AI)",
         "en": "Twinkle, Twinkle, Little Star (AI)",
         "ru": "Twinkle, Twinkle, Little Star (AI)"
-      },
-      "credit": "French folk melody, arranged by AI for AdamSmash",
-      "license": "Beerware"
+      }
     },
     {
       "file": "adamsmash/brahms-lullaby.mp3",
@@ -248,9 +244,7 @@
         "cs": "Brahmsova ukolébavka (AI)",
         "en": "Brahms' Lullaby (AI)",
         "ru": "Колыбельная Брамса (AI)"
-      },
-      "credit": "Johannes Brahms, arranged by AI for AdamSmash",
-      "license": "Beerware"
+      }
     },
     {
       "file": "wikimedia/fur-elise.mp3",

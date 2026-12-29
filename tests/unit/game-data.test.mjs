@@ -32,9 +32,10 @@ test('every photograph exists and has a name and a credit', () => {
 
 test('all music has a name and one piece is the default', () => {
   assert.ok(data.music.some((piece) => piece.file === data.defaultMusic));
-  for (const { file, name, credit, license } of data.music) {
+  for (const { file, name, credit, license, source } of data.music) {
     const names = data.languages.map((lang) => localized(name, lang));
-    for (const value of [...names, credit, license]) {
+    // Music made for the game needs no credit, music by others does.
+    for (const value of source ? [...names, credit, license] : names) {
       assert.ok(value, `${file}: something is not filled in`);
     }
   }

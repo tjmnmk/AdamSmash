@@ -105,13 +105,10 @@ const PARTS = {
     await step('the music and the voice are credited next to the photographs', async () => {
       const credits = "[...document.querySelectorAll('#credits li')]";
       const first = await browser.run(`return ${credits}[${GAME.photos.length}].textContent`);
-      assert.match(
-        first,
-        /^Hudba na pozadí – Mezi hvězdami \(AI\): Made by AI for AdamSmash, Beerware/,
-      );
+      assert.match(first, /^Hudba na pozadí – Beethoven: Pro Elišku: .*V Gao, CC0/);
       const last = await browser.run(`return ${credits}.at(-1).textContent`);
       assert.match(last, /^Hlas: Supertonic 3 by Supertone.*OpenRAIL-M.*https:/);
-      const count = GAME.photos.length + GAME.music.length + 1;
+      const count = GAME.photos.length + GAME.music.filter((piece) => piece.credit).length + 1;
       assert.equal(await browser.run(`return ${credits}.length`), count);
       await browser.run(`
         document.querySelector('#credits').parentElement.open = true;

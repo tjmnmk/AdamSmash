@@ -135,7 +135,7 @@ Put MP3 files in a new folder in `public/assets/music/` and add each one to `mus
 
 - The music with `"default": true` plays until the parents choose something else on the start screen. If none has it, music is off at first.
 - `"music": []` removes the music and its setting. Delete the files too.
-- `source` can be left out for your own music.
+- `credit`, `license` and `source` can be left out for your own music. Without `credit`, it is not listed among the credits.
 - Choose something quiet and calm. It plays more quietly than the voice, again and again from the beginning. A minute or two is enough, because every visitor downloads all of it for offline play.
 - The notes played for keys and taps fit best with music in C major or A minor.
 

@@ -1,8 +1,6 @@
 import { pick } from './words.js';
 
 /** @typedef {import('./game-data.js').Lang} Lang */
-/** @typedef {import('./game-data.js').Reaction} Reaction */
-/** Frequency at the start and at the end, delay, length. @typedef {[number, number, number, number]} Slide */
 
 /** A pentatonic scale: any combination of these notes sounds pleasant. */
 const NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
@@ -10,19 +8,6 @@ const MIN_GAP = 0.07;
 /** The loudest the game can be, whatever the volume setting says. */
 const LOUDEST = 0.5;
 
-/** @type {Record<Reaction, Slide[]>} */
-const REACTION_SOUNDS = {
-  laugh: [0, 1, 2, 3, 4].map((i) => [620 + i * 40, 800 + i * 40, i * 0.12, 0.11]),
-  jump: [
-    [280, 560, 0, 0.22],
-    [330, 660, 0.36, 0.22],
-  ],
-  spin: [
-    [420, 840, 0, 0.4],
-    [840, 420, 0.4, 0.45],
-  ],
-  fly: [[200, 1000, 0.2, 1.1]],
-};
 const LULLABY = [392, 329.63, 392, 329.63, 293.66, 329.63, 261.63];
 
 /** @type {Record<string, string>} */
@@ -126,12 +111,13 @@ export class Sound {
     oscillator.stop(end + 0.02);
   }
 
+  /** The answer to every key and tap. Quiet, because it plays again and again. */
   pop() {
     if (!this.context || this.context.currentTime - this.lastPop < MIN_GAP) return;
     this.lastPop = this.context.currentTime;
     const note = pick(NOTES);
-    this.tone(note, note, 0, 0.6, 0.4);
-    this.tone(note * 2, note * 2, 0, 0.3, 0.12);
+    this.tone(note, note, 0, 0.6, 0.2);
+    this.tone(note * 2, note * 2, 0, 0.3, 0.05);
   }
 
   chirp() {
@@ -141,13 +127,6 @@ export class Sound {
       [0.42, 1500, 2200],
     ]) {
       this.tone(from, to, delay, 0.13, 0.1);
-    }
-  }
-
-  /** The sound of a tapped picture. @param {Reaction} reaction */
-  react(reaction) {
-    for (const [from, to, delay, length] of REACTION_SOUNDS[reaction]) {
-      this.tone(from, to, delay, length, 0.25);
     }
   }
 

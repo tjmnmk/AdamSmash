@@ -67,8 +67,8 @@ Each instance shows:
 - A new voice clip interrupts the previous one, so sounds do not pile up.
 
 ### Reactions to a tap
-- Each picture has one of four reactions: it **laughs** (wiggles and giggles), **jumps**, **spins** or **flies away** upwards. Earth laughs, the frog jumps, Saturn spins, the rocket flies away. Pictures without a set reaction, and digits, laugh.
-- Each reaction has its own soft sound, and the voice repeats the letter and the name.
+- Each picture has one of four reactions: it **laughs** (wiggles), **jumps**, **spins** or **flies away** upwards. Earth laughs, the frog jumps, Saturn spins, the rocket flies away. Pictures without a set reaction, and digits, laugh.
+- Reactions have no sounds of their own, because those were distracting. A tap plays the same quiet note as a key, and the voice repeats the letter and the name.
 - Each picture reacts only once. The next tap on it brings a new picture, as on an empty place, and the old one fades out. Until then, it stays for at least 2.5 seconds after reacting, unless it flew away.
 - With reduced motion enabled, the picture only fades slightly and back, or fades out instead of flying away.
 

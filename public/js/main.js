@@ -260,7 +260,7 @@ function chooseReaction(content) {
 function tapPicture(place) {
   const tapped = stage.tap(place, chooseReaction);
   if (!tapped) return false;
-  sound.react(tapped.reaction);
+  sound.pop();
   speak(tapped.content);
   canvas.dataset.last = `tap:${tapped.reaction}`;
   return true;

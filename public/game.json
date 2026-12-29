@@ -224,29 +224,32 @@
   "music": [
     {
       "file": "adamsmash/among-the-stars.mp3",
-      "name": { "cs": "Mezi hvězdami", "en": "Among the Stars", "ru": "Среди звёзд" },
-      "credit": "Made for AdamSmash",
-      "license": "Beerware",
-      "default": true
+      "name": {
+        "cs": "Mezi hvězdami (AI)",
+        "en": "Among the Stars (AI)",
+        "ru": "Среди звёзд (AI)"
+      },
+      "credit": "Made by AI for AdamSmash",
+      "license": "Beerware"
     },
     {
       "file": "adamsmash/twinkle.mp3",
       "name": {
-        "cs": "Twinkle, Twinkle, Little Star",
-        "en": "Twinkle, Twinkle, Little Star",
-        "ru": "Twinkle, Twinkle, Little Star"
+        "cs": "Twinkle, Twinkle, Little Star (AI)",
+        "en": "Twinkle, Twinkle, Little Star (AI)",
+        "ru": "Twinkle, Twinkle, Little Star (AI)"
       },
-      "credit": "French folk melody, arranged for AdamSmash",
+      "credit": "French folk melody, arranged by AI for AdamSmash",
       "license": "Beerware"
     },
     {
       "file": "adamsmash/brahms-lullaby.mp3",
       "name": {
-        "cs": "Brahmsova ukolébavka",
-        "en": "Brahms' Lullaby",
-        "ru": "Колыбельная Брамса"
+        "cs": "Brahmsova ukolébavka (AI)",
+        "en": "Brahms' Lullaby (AI)",
+        "ru": "Колыбельная Брамса (AI)"
       },
-      "credit": "Johannes Brahms, arranged for AdamSmash",
+      "credit": "Johannes Brahms, arranged by AI for AdamSmash",
       "license": "Beerware"
     },
     {
@@ -258,7 +261,8 @@
       },
       "credit": "Ludwig van Beethoven, played by V Gao",
       "license": "CC0",
-      "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg"
+      "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg",
+      "default": true
     },
     {
       "file": "wikimedia/mozart-k265.mp3",

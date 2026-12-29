@@ -105,7 +105,10 @@ const PARTS = {
     await step('the music and the voice are credited next to the photographs', async () => {
       const credits = "[...document.querySelectorAll('#credits li')]";
       const first = await browser.run(`return ${credits}[${GAME.photos.length}].textContent`);
-      assert.match(first, /^Hudba na pozadí – Mezi hvězdami: Made for AdamSmash, Beerware/);
+      assert.match(
+        first,
+        /^Hudba na pozadí – Mezi hvězdami \(AI\): Made by AI for AdamSmash, Beerware/,
+      );
       const last = await browser.run(`return ${credits}.at(-1).textContent`);
       assert.match(last, /^Hlas: Supertonic 3 by Supertone.*OpenRAIL-M.*https:/);
       const count = GAME.photos.length + GAME.music.length + 1;
@@ -363,25 +366,26 @@ const PARTS = {
       browser.run(`
         Object.defineProperty(document, 'hidden', { value: ${hidden}, configurable: true });
         document.dispatchEvent(new Event('visibilitychange'));`);
-    const [stars, twinkle] = GAME.music.map((piece) => piece.file);
+    const usual = GAME.music.find((piece) => piece.default).file;
+    const twinkle = GAME.music[1].file;
 
     await step('the default music plays, pauses in the background and ends', async () => {
       await open(browser, url);
       await browser.click(CZECH);
-      assert.equal(await browser.run(chosen), stars);
+      assert.equal(await browser.run(chosen), usual);
       const names = "return [...document.querySelector('#music')].map((o) => o.textContent)";
-      assert.deepEqual((await browser.run(names)).slice(0, 2), ['Vypnutá', 'Mezi hvězdami']);
+      assert.deepEqual((await browser.run(names)).slice(0, 2), ['Vypnutá', 'Mezi hvězdami (AI)']);
       await browser.run("document.querySelector('.settings').scrollIntoView()");
       await picture('music');
       await browser.run(listen);
       await browser.click('#play');
-      await browser.until("return window.pieces.join(' ') === '89'");
+      await browser.until("return window.pieces.join(' ') === '175'");
       assert.equal(await browser.run(asked), 'resume');
       await turn(true);
       assert.equal(await browser.run(asked), 'suspend');
       await turn(false);
       assert.equal(await browser.run(asked), 'resume');
-      assert.equal(await browser.run(pieces), '89', 'it continues and does not start twice');
+      assert.equal(await browser.run(pieces), '175', 'it continues and does not start twice');
       await holdExit(browser);
       assert.equal(await browser.run(asked), 'close');
       await turn(true);
@@ -392,7 +396,7 @@ const PARTS = {
     await step('other music can be chosen or switched off, which is remembered', async () => {
       await choose(twinkle);
       await browser.click('#play');
-      await browser.until("return window.pieces.join(' ') === '89 77'");
+      await browser.until("return window.pieces.join(' ') === '175 77'");
       await holdExit(browser);
       await choose('');
       await open(browser, url);

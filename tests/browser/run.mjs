@@ -111,11 +111,12 @@ const PARTS = {
         `no trail: ${alphas}`,
       );
       assert.equal(await browser.run(LAST), '');
+      // Headless Chromium has a fullscreen of only 800 x 600, so all points must fit in it.
       await browser.hover([
-        [200, 500],
-        [450, 350],
-        [700, 450],
-        [950, 250],
+        [150, 450],
+        [350, 300],
+        [550, 400],
+        [720, 250],
       ]);
       await picture('trail');
     });

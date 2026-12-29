@@ -28,6 +28,7 @@ export class Background {
     this.front = 0;
     /** @type {Lang} */
     this.lang = 'en';
+    this.label = '';
     /** @type {number | undefined} */
     this.nameTimer = undefined;
   }
@@ -41,10 +42,11 @@ export class Background {
     }, CHANGE_EVERY);
   }
 
-  /** @param {Lang} lang */
-  setLang(lang) {
+  /** @param {Lang} lang @param {string} label says that the credit is about the photograph */
+  setLang(lang, label) {
     this.lang = lang;
-    this.writeName();
+    this.label = label;
+    this.writeCaption();
   }
 
   /** @param {number} brightness 0 to 1 */
@@ -63,8 +65,7 @@ export class Background {
       back.classList.add('visible');
       this.front = 1 - this.front;
       this.index = index;
-      this.writeName();
-      this.creditElement.textContent = photoCredit(photo);
+      this.writeCaption();
       this.showName();
     };
     // A photograph that cannot be loaded is skipped next time.
@@ -75,8 +76,13 @@ export class Background {
     back.src = `assets/backgrounds/${photo.file}`;
   }
 
-  writeName() {
-    this.nameElement.textContent = this.photos[this.index]?.name[this.lang] ?? '';
+  /** The large name fades, so the credit repeats it. Alone it would seem to be about the game. */
+  writeCaption() {
+    const photo = this.photos[this.index];
+    if (!photo) return;
+    const name = photo.name[this.lang];
+    this.nameElement.textContent = name;
+    this.creditElement.textContent = `${this.label}: ${[name, photoCredit(photo)].filter(Boolean).join(' · ')}`;
   }
 
   showName() {

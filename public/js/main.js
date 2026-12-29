@@ -110,7 +110,7 @@ function setLang(newLang) {
     const minutes = Number(option.value);
     option.textContent = minutes === 0 ? text('timerOff') : `${minutes} ${text('timerMinutes')}`;
   }
-  background.setLang(lang);
+  background.setLang(lang, text('photoLabel'));
   renderInstances();
   renderCredits();
 }

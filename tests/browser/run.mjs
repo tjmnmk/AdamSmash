@@ -85,9 +85,12 @@ const PARTS = {
 
     await step('the photograph is named and credited', async () => {
       await browser.until("return document.querySelector('.photo.visible') !== null");
-      const caption = await browser.run("return document.querySelector('#caption').textContent");
-      assert.match(caption, /Mlhovina Carina/);
-      assert.match(caption, /NASA, ESA, CSA, and STScI/);
+      const read = (id) => browser.run(`return document.querySelector('${id}').textContent`);
+      assert.equal(await read('#photo-name'), 'Mlhovina Carina');
+      assert.equal(
+        await read('#photo-credit'),
+        'Fotka na pozadí: Mlhovina Carina · NASA, ESA, CSA, and STScI · CC BY 4.0',
+      );
       await sleep(3200);
       await picture('start');
     });

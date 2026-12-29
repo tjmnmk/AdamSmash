@@ -1,6 +1,8 @@
 {
   "tagline": "Vesmírné mlácení do kláves pro nejmenší",
   "play": "Hrát",
+  "install": "Nainstalovat jako aplikaci",
+  "installHelp": "iPhone a iPad: klepněte v prohlížeči na tlačítko Sdílet (čtvereček se šipkou nahoru) a vyberte Přidat na plochu. Hra se pak spouští ikonou jako každá jiná aplikace.",
   "language": "Jazyk",
   "volume": "Hlasitost",
   "night": "Noční režim (tmavší, tišší, pomalejší)",

@@ -25,6 +25,7 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 
 ### Start screen
 - A **Play** button that enables sound and enters fullscreen where the device supports it.
+- An **Install as an app** button, shown only where it works. In Chrome, Edge and other Chromium browsers it opens the browser's installation dialog. On iPhone and iPad, where websites cannot do that, it shows how to add the game to the home screen. It is hidden in the installed game.
 - Settings: language, volume, night mode and timer. They are remembered on the device.
 - An **Other instances** box (see below).
 - A link to the source code on GitHub at the very bottom.

@@ -2,6 +2,7 @@ import { TIMER_CHOICES, bedtime } from './bedtime.js';
 import { allPictures, readGameData } from './game-data.js';
 import { GuestCounter } from './guests.js';
 import { HeldKeys } from './held-keys.js';
+import { setUpInstall } from './install.js';
 import { issueLink, readInstances } from './instances.js';
 import { Background, photoCredit } from './photos.js';
 import { Sound, letterClip } from './sound.js';
@@ -427,6 +428,9 @@ function registerServiceWorker() {
 }
 
 async function main() {
+  // First, because the browser may offer the installation at any moment.
+  setUpInstall(find('#install', HTMLButtonElement), find('#install-help', HTMLElement));
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   stage.reducedMotion = motion.matches;
   motion.addEventListener('change', () => {

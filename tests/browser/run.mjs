@@ -284,6 +284,22 @@ const PARTS = {
   },
 
   async files({ browser, url, step, picture, server, replaced }) {
+    await step('the install button opens the dialog of the browser', async () => {
+      const hidden = "return document.querySelector('#install').hidden";
+      await open(browser, url);
+      await browser.click(CZECH);
+      // Browsers without a real dialog are only told that there is one.
+      await browser.run(`
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        event.prompt = async () => { window.dialogOpened = true; };
+        window.dispatchEvent(event);`);
+      assert.equal(await browser.run(hidden), false);
+      await picture('install');
+      await browser.click('#install');
+      assert.equal(await browser.run('return window.dialogOpened'), true);
+      assert.equal(await browser.run(hidden), true);
+    });
+
     await step('mistakes in game.json are explained on the start screen', async () => {
       const problems = `
         const box = document.querySelector('#problems');

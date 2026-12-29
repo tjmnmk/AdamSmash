@@ -1,6 +1,8 @@
 {
   "tagline": "Space-themed key smashing for the little ones",
   "play": "Play",
+  "install": "Install as an app",
+  "installHelp": "iPhone and iPad: tap the Share button in the browser (a square with an arrow pointing up) and choose Add to Home Screen. The game then starts from its icon like any other app.",
   "language": "Language",
   "volume": "Volume",
   "night": "Night mode (darker, quieter, slower)",

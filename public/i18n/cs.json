@@ -1,0 +1,23 @@
+{
+  "tagline": "Vesmírné mlácení do kláves pro nejmenší",
+  "play": "Hrát",
+  "language": "Jazyk",
+  "volume": "Hlasitost",
+  "exit": "Ukončit hru: podržte 3 sekundy",
+  "parentsTitle": "Pro rodiče",
+  "parentsExit": "Hru ukončíte podržením křížku v pravém horním rohu po dobu 3 sekund.",
+  "parentsKeys": "V Chromu a Edge na počítači hra zablokuje většinu systémových zkratek. Jiné prohlížeče to neumějí. Podržení klávesy Esc vždy ukončí režim celé obrazovky.",
+  "parentsAndroid": "Android: zapněte v nastavení připnutí aplikace, aby dítě nemohlo hru opustit.",
+  "parentsIos": "iPhone a iPad: použijte Asistovaný přístup v nastavení Zpřístupnění.",
+  "parentsInstall": "Hru si můžete z nabídky prohlížeče přidat na plochu. Po prvním úplném načtení funguje i bez internetu.",
+  "parentsTogether": "Hra je určená ke společnému hraní s rodičem, ideálně jen na krátkou chvíli.",
+  "instancesTitle": "Další instance",
+  "instancesEmpty": "Zatím tu žádné další instance nejsou.",
+  "instancesThemes": "Témata",
+  "instancesNote": "Poznámka",
+  "instancesAdminNote": "Poznámka administrátora",
+  "instancesAdd": "Přidat svou instanci",
+  "mailSubject": "AdamSmash: nová instance",
+  "mailBody": "Dobrý den,\n\nchci přidat svou instanci hry AdamSmash.\n\nURL (https): \nTémata: \nPoznámka: \n",
+  "creditsTitle": "Autoři fotografií"
+}

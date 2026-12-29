@@ -1,0 +1,16 @@
+{
+  "name": "adamsmash",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A space-themed keyboard and touch smashing game for babies and toddlers. It has no npm dependencies on purpose.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 5173 --bind 127.0.0.1 --directory public",
+    "check": "tsc && eslint . && prettier --check public tests tools *.js *.json && node --test tests/unit/*.test.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:browser": "node tests/browser/run.mjs",
+    "format": "prettier --write public tests tools *.js *.json",
+    "update-sw": "node tools/update-sw.mjs"
+  }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b1440" />
+    <meta
+      name="description"
+      content="A free space-themed keyboard and touch smashing game for babies and toddlers."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>AdamSmash</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-180.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <div id="background" aria-hidden="true">
+      <img class="photo" alt="" />
+      <img class="photo" alt="" />
+    </div>
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <main id="start">
+      <img
+        class="logo"
+        src="assets/pictures/adamsmash/rocket.svg"
+        alt=""
+        width="120"
+        height="120"
+      />
+      <h1>AdamSmash</h1>
+      <p data-i18n="tagline"></p>
+      <button id="play" type="button" data-i18n="play" disabled></button>
+
+      <section class="settings">
+        <fieldset>
+          <legend data-i18n="language"></legend>
+          <label><input type="radio" name="lang" value="cs" /> Čeština</label>
+          <label><input type="radio" name="lang" value="en" /> English</label>
+        </fieldset>
+        <label class="volume">
+          <span data-i18n="volume"></span>
+          <input id="volume" type="range" min="0" max="100" step="5" />
+        </label>
+      </section>
+
+      <details>
+        <summary data-i18n="parentsTitle"></summary>
+        <ul>
+          <li data-i18n="parentsExit"></li>
+          <li data-i18n="parentsKeys"></li>
+          <li data-i18n="parentsAndroid"></li>
+          <li data-i18n="parentsIos"></li>
+          <li data-i18n="parentsInstall"></li>
+          <li data-i18n="parentsTogether"></li>
+        </ul>
+      </details>
+
+      <details id="instances">
+        <summary data-i18n="instancesTitle"></summary>
+        <p id="instances-empty" data-i18n="instancesEmpty" hidden></p>
+        <ul id="instances-list"></ul>
+        <p id="instances-add" hidden>
+          <a id="instances-mail" data-i18n="instancesAdd"></a>
+          <span id="instances-address"></span>
+        </p>
+      </details>
+
+      <details>
+        <summary data-i18n="creditsTitle"></summary>
+        <ul id="credits"></ul>
+      </details>
+    </main>
+
+    <button id="exit" type="button" hidden>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle class="track" cx="24" cy="24" r="20" />
+        <circle class="progress" cx="24" cy="24" r="20" pathLength="100" />
+        <path d="M17 17L31 31M31 17L17 31" />
+      </svg>
+    </button>
+
+    <footer id="caption">
+      <div id="photo-name"></div>
+      <div id="photo-credit"></div>
+    </footer>
+
+    <noscript>AdamSmash needs JavaScript. AdamSmash potřebuje JavaScript.</noscript>
+  </body>
+</html>

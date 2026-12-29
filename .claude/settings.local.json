@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "SandboxNetworkAccess(domain:cdn.esawebb.org)",
-      "SandboxNetworkAccess(domain:opengameart.org)"
-    ]
-  }
-}

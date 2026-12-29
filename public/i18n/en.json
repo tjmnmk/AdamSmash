@@ -1,0 +1,23 @@
+{
+  "tagline": "Space-themed key smashing for the little ones",
+  "play": "Play",
+  "language": "Language",
+  "volume": "Volume",
+  "exit": "Exit the game: hold for 3 seconds",
+  "parentsTitle": "For parents",
+  "parentsExit": "To exit the game, hold the cross in the top right corner for 3 seconds.",
+  "parentsKeys": "In Chrome and Edge on a computer, the game blocks most system shortcuts. Other browsers cannot do this. Holding Esc always exits fullscreen.",
+  "parentsAndroid": "Android: turn on app pinning in the settings so that your child cannot leave the game.",
+  "parentsIos": "iPhone and iPad: use Guided Access in the Accessibility settings.",
+  "parentsInstall": "You can add the game to your home screen from the browser menu. After the first complete load, it also works offline.",
+  "parentsTogether": "The game is meant to be played together with a parent, ideally for a short while.",
+  "instancesTitle": "Other instances",
+  "instancesEmpty": "There are no other instances yet.",
+  "instancesThemes": "Themes",
+  "instancesNote": "Note",
+  "instancesAdminNote": "Administrator's note",
+  "instancesAdd": "Add your instance",
+  "mailSubject": "AdamSmash: new instance",
+  "mailBody": "Hello,\n\nI would like to add my AdamSmash instance.\n\nURL (https): \nThemes: \nNote: \n",
+  "creditsTitle": "Photo credits"
+}

@@ -1,3 +1,5 @@
+import { localized } from './instances.js';
+
 /** @typedef {import('./game-data.js').Lang} Lang */
 /** @typedef {import('./game-data.js').Photo} Photo */
 
@@ -79,7 +81,7 @@ export class Background {
   writeCaption() {
     const photo = this.photos[this.index];
     if (!photo) return;
-    this.nameElement.textContent = photo.name[this.lang];
+    this.nameElement.textContent = localized(photo.name, this.lang);
     this.creditElement.textContent = `${this.label}: ${photoCredit(photo)}`;
   }
 

@@ -31,7 +31,7 @@ export class Sound {
     this.calm = false;
     this.lastPop = -1;
     /** @type {Record<Lang, Set<string>>} */
-    this.clips = { cs: new Set(), en: new Set() };
+    this.clips = {};
     /** @type {Map<string, AudioBuffer>} */
     this.buffers = new Map();
     /** @type {AudioBufferSourceNode | null} */
@@ -150,7 +150,7 @@ export class Sound {
    * @param {string} name
    */
   async say(lang, name) {
-    if (!this.voiceOn || !this.clips[lang].has(name)) return;
+    if (!this.voiceOn || !this.clips[lang]?.has(name)) return;
     this.next = `assets/voice/${lang}/${name}.mp3`;
     if (this.speaking) return;
     const { session } = this;

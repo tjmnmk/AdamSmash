@@ -22,6 +22,7 @@
 
   "reactions": {
     "balloon": "fly",
+    "butterfly": "fly",
     "comet": "fly",
     "kite": "fly",
     "rocket": "fly",
@@ -29,16 +30,19 @@
     "ufo": "fly",
 
     "astronaut": "jump",
+    "beetle": "jump",
     "budgie": "jump",
     "chess-knight": "jump",
     "dog": "jump",
     "fish": "jump",
     "frog": "jump",
+    "hamster": "jump",
     "kakariki": "jump",
     "monkey": "jump",
     "zebra": "jump",
 
     "circle": "spin",
+    "flower": "spin",
     "galaxy": "spin",
     "lemon": "spin",
     "saturn": "spin",
@@ -117,6 +121,60 @@
       "X": { "xylophone": "Xylophone" },
       "Y": { "yeti": "Yeti" },
       "Z": { "zebra": "Zebra" }
+    },
+    "ru": {
+      "А": { "astronaut": "Астронавт", "stork": "Аист" },
+      "Б": { "butterfly": "Бабочка" },
+      "В": { "venus": "Венера" },
+      "Г": { "galaxy": "Галактика" },
+      "Д": { "house": "Дом" },
+      "Е": { "europa": "Европа" },
+      "Ё": { "fir-tree": "Ёлка" },
+      "Ж": { "beetle": "Жук" },
+      "З": { "earth": "Земля", "star": "Звезда", "zebra": "Зебра" },
+      "И": { "igloo": "Иглу" },
+      "Й": { "yeti": "Йети" },
+      "К": {
+        "comet": "Комета",
+        "kakariki": "Какарики",
+        "whale": "Кит",
+        "xylophone": "Ксилофон",
+        "chess-king": "Король",
+        "chess-knight": "Конь"
+      },
+      "Л": {
+        "moon": "Луна",
+        "lion": "Лев",
+        "lemon": "Лимон",
+        "frog": "Лягушка",
+        "chess-rook": "Ладья"
+      },
+      "М": { "mars": "Марс", "ice-cream": "Мороженое" },
+      "Н": { "neptune": "Нептун", "ufo": "НЛО" },
+      "О": { "monkey": "Обезьяна" },
+      "П": { "pluto": "Плутон", "planet": "Планета", "budgie": "Попугай", "chess-pawn": "Пешка" },
+      "Р": { "rocket": "Ракета", "fish": "Рыба", "radish": "Редис" },
+      "С": {
+        "sun": "Солнце",
+        "saturn": "Сатурн",
+        "satellite": "Спутник",
+        "owl": "Сова",
+        "chess-bishop": "Слон"
+      },
+      "Т": { "telescope": "Телескоп" },
+      "У": { "uranus": "Уран", "snail": "Улитка" },
+      "Ф": { "camera": "Фотоаппарат", "chess-queen": "Ферзь" },
+      "Х": { "hamster": "Хомяк" },
+      "Ц": { "flower": "Цветок" },
+      "Ч": { "clock": "Часы" },
+      "Ш": { "balloon": "Шарик" },
+      "Щ": { "dog": "Щенок" },
+      "Ъ": {},
+      "Ы": {},
+      "Ь": {},
+      "Э": { "popsicle": "Эскимо" },
+      "Ю": { "jupiter": "Юпитер" },
+      "Я": { "apple": "Яблоко" }
     }
   },
 
@@ -136,6 +194,14 @@
       "rectangle": "Rectangle",
       "star": "Star",
       "heart": "Heart"
+    },
+    "ru": {
+      "circle": "Круг",
+      "square": "Квадрат",
+      "triangle": "Треугольник",
+      "rectangle": "Прямоугольник",
+      "star": "Звезда",
+      "heart": "Сердце"
     }
   },
 
@@ -143,7 +209,7 @@
     {
       "file": "esa-webb/weic2205a.jpg",
       "focus": "50% 50%",
-      "name": { "cs": "Mlhovina Carina", "en": "Carina Nebula" },
+      "name": { "cs": "Mlhovina Carina", "en": "Carina Nebula", "ru": "Туманность Киля" },
       "credit": "NASA, ESA, CSA, and STScI",
       "license": "CC BY 4.0",
       "source": "https://esawebb.org/images/weic2205a/"
@@ -151,7 +217,7 @@
     {
       "file": "esa-webb/weic2216b.jpg",
       "focus": "65% 50%",
-      "name": { "cs": "Pilíře stvoření", "en": "Pillars of Creation" },
+      "name": { "cs": "Pilíře stvoření", "en": "Pillars of Creation", "ru": "Столпы Творения" },
       "credit": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).",
       "license": "CC BY 4.0",
       "source": "https://esawebb.org/images/weic2216b/"
@@ -159,7 +225,7 @@
     {
       "file": "esa-webb/weic2212a.jpg",
       "focus": "55% 50%",
-      "name": { "cs": "Mlhovina Tarantule", "en": "Tarantula Nebula" },
+      "name": { "cs": "Mlhovina Tarantule", "en": "Tarantula Nebula", "ru": "Туманность Тарантул" },
       "credit": "NASA, ESA, CSA, and STScI",
       "license": "CC BY 4.0",
       "source": "https://esawebb.org/images/weic2212a/"
@@ -167,7 +233,11 @@
     {
       "file": "esa-webb/weic2211a.jpg",
       "focus": "68% 50%",
-      "name": { "cs": "Galaxie Kolo od vozu", "en": "Cartwheel Galaxy" },
+      "name": {
+        "cs": "Galaxie Kolo od vozu",
+        "en": "Cartwheel Galaxy",
+        "ru": "Галактика Колесо Телеги"
+      },
       "credit": "NASA, ESA, CSA, STScI",
       "license": "CC BY 4.0",
       "source": "https://esawebb.org/images/weic2211a/"

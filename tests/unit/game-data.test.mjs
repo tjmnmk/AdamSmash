@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { allPictures, pictureUrl, readGameData } from '../../public/js/game-data.js';
+import { localized } from '../../public/js/instances.js';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
 const raw = JSON.parse(readFileSync(new URL('game.json', PUBLIC), 'utf8'));
 const { data, problems } = readGameData(raw);
-const LANGS = ['cs', 'en'];
 
 test('game.json has no mistakes', () => {
   assert.deepEqual(problems, []);
@@ -23,14 +23,15 @@ test('every picture exists', () => {
 test('every photograph exists and has a name and a credit', () => {
   for (const photo of data.photos) {
     assert.ok(existsSync(new URL(`assets/backgrounds/${photo.file}`, PUBLIC)), photo.file);
-    for (const value of [photo.name.cs, photo.name.en, photo.credit, photo.license]) {
+    const names = data.languages.map((lang) => localized(photo.name, lang));
+    for (const value of [...names, photo.credit, photo.license]) {
       assert.ok(value, `${photo.file}: something is not filled in`);
     }
   }
 });
 
 test('every word starts with its letter', () => {
-  for (const lang of LANGS) {
+  for (const lang of data.languages) {
     for (const [letter, words] of data.words[lang]) {
       for (const { name } of words) {
         assert.equal(name.normalize('NFC')[0].toUpperCase(), letter, `${lang}: ${name}`);
@@ -39,14 +40,33 @@ test('every word starts with its letter', () => {
   }
 });
 
-test('both languages cover the whole alphabet and the same shapes', () => {
-  for (const lang of LANGS) {
-    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-      assert.ok(data.words[lang].has(letter), `${lang}: ${letter}`);
-    }
-  }
-  const pictures = LANGS.map((lang) => data.shapes[lang].map((shape) => shape.picture));
-  assert.deepEqual(pictures[0], pictures[1]);
+test('all languages have the same shapes', () => {
+  const pictures = data.languages.map((lang) => data.shapes[lang].map((shape) => shape.picture));
+  for (const list of pictures) assert.deepEqual(list, pictures[0]);
+});
+
+test('a language needs only words and shapes', () => {
+  const added = structuredClone(raw);
+  added.words.de = { A: { apple: 'Apfel' } };
+  added.shapes.de = { circle: 'Kreis' };
+  const result = readGameData(added);
+  assert.deepEqual(result.problems, []);
+  assert.deepEqual(result.data.languages, [...data.languages, 'de']);
+  assert.deepEqual(result.data.words.de.get('A'), [{ picture: 'apple', name: 'Apfel' }]);
+  assert.ok(allPictures(result.data).includes('apple'));
+});
+
+test('mistakes in languages are reported and the other languages still work', () => {
+  const { data: read, problems: found } = readGameData({
+    words: { en: { S: { sun: 'Sun' } }, de: {}, German: { S: { sun: 'Sonne' } } },
+    shapes: { en: { star: 'Star' }, fr: { star: 'Étoile' } },
+  });
+  assert.deepEqual(read.languages, ['en']);
+  assert.deepEqual(found, [
+    'words: the language "de" has no letters.',
+    'words: "German" is not a code of a language, such as "en".',
+    'shapes: the language "fr" has no words.',
+  ]);
 });
 
 test('the address of a picture', () => {
@@ -75,7 +95,7 @@ test('mistakes are reported and the rest still works', () => {
   assert.deepEqual([...result.data.reactions], [['cat', 'jump']]);
   assert.deepEqual([...result.data.words.cs], [['K', [{ picture: 'cat', name: 'Kočka' }]]]);
   assert.deepEqual(
-    result.data.photos.map((photo) => [photo.file, photo.name.en]),
+    result.data.photos.map((photo) => [photo.file, photo.name.cs]),
     [['mine/b.jpg', 'Zahrada']],
   );
   for (const part of [

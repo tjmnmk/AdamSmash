@@ -25,11 +25,35 @@ export function pick(items, random = Math.random) {
   return items[Math.floor(random() * items.length)];
 }
 
+/** @param {string} letter */
+const isLatin = (letter) => /\p{Script=Latin}/u.test(letter);
+
 /** Decides what a key press or a tap means. */
 export class Words {
   /** @param {GameData['words']} words */
   constructor(words) {
     this.words = words;
+  }
+
+  /** @param {Lang} lang @returns {Map<string, Word[]>} */
+  letters(lang) {
+    return this.words[lang] ?? new Map();
+  }
+
+  /**
+   * On a keyboard with another alphabet, for example Latin while the game is in
+   * Russian, every key stands for some letter of the language, always the same one.
+   * @param {string} letter one uppercase letter
+   * @param {Lang} lang
+   */
+  sameAlphabet(letter, lang) {
+    const letters = [...this.letters(lang)].flatMap(([known, words]) =>
+      words.length > 0 ? [known] : [],
+    );
+    if (letters.length === 0 || letters.some((known) => isLatin(known) === isLatin(letter))) {
+      return letter;
+    }
+    return letters[(letter.codePointAt(0) ?? 0) % letters.length];
   }
 
   /**
@@ -38,7 +62,7 @@ export class Words {
    * @returns {Input}
    */
   letter(letter, lang) {
-    const known = this.words[lang];
+    const known = this.letters(lang);
     return {
       type: 'letter',
       letter,
@@ -56,7 +80,8 @@ export class Words {
     if (/^[0-9]$/.test(key)) return { type: 'digit', digit: Number(key) };
     if (/^\p{L}$/u.test(key)) {
       const upper = key.normalize('NFC').toUpperCase();
-      return this.letter([...upper].length === 1 ? upper : key, lang);
+      const letter = [...upper].length === 1 ? upper : key;
+      return this.letter(this.sameAlphabet(letter, lang), lang);
     }
     return { type: 'shape' };
   }
@@ -69,7 +94,7 @@ export class Words {
    */
   random(lang, random = Math.random) {
     const roll = random();
-    const letters = [...this.words[lang].keys()];
+    const letters = [...this.letters(lang).keys()];
     if (roll < 0.6 && letters.length > 0) return this.letter(pick(letters, random), lang);
     if (roll < 0.8) return { type: 'shape' };
     return { type: 'digit', digit: Math.floor(random() * 10) };

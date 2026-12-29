@@ -9,6 +9,7 @@ const { data } = readGameData({
   words: {
     cs: { E: { europa: 'Europa' }, Q: {}, Z: { earth: 'Země' }, Ž: { frog: 'Žába' } },
     en: { E: { earth: 'Earth' }, S: { sun: 'Sun' } },
+    ru: { Е: { europa: 'Европа' }, Ж: { beetle: 'Жук' }, Ъ: {} },
   },
 });
 const words = new Words(data.words);
@@ -29,8 +30,18 @@ test('an accented letter without a word uses its base letter but stays accented'
 
 test('letters without any word are still letters', () => {
   assert.deepEqual(words.key('q', 'cs'), { type: 'letter', letter: 'Q', words: [] });
-  assert.deepEqual(words.key('ж', 'en'), { type: 'letter', letter: 'Ж', words: [] });
+  assert.deepEqual(words.key('ъ', 'ru'), { type: 'letter', letter: 'Ъ', words: [] });
   assert.equal(words.key('ß', 'en').letter, 'ß');
+});
+
+test('a keyboard with another alphabet still shows words of the language', () => {
+  const shown = [...'abcdefghijklmnopqrstuvwxyz'].map((key) => words.key(key, 'ru'));
+  assert.deepEqual(new Set(shown.map((input) => input.letter)), new Set(['Е', 'Ж']));
+  assert.ok(shown.every((input) => input.words.length === 1));
+  assert.deepEqual(words.key('Q', 'ru'), words.key('q', 'ru'));
+  assert.ok(['E', 'S'].includes(words.key('ж', 'en').letter));
+  assert.equal(words.key('ж', 'ru').words[0].name, 'Жук');
+  assert.equal(words.key('ё', 'ru').words[0].name, 'Европа');
 });
 
 test('digits and other keys', () => {

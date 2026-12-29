@@ -28,11 +28,13 @@ test('every photograph is used and credited in ASSETS.md', () => {
   }
 });
 
-test('both languages have the same texts and the page uses only existing ones', () => {
-  const cs = readJson('public/i18n/cs.json');
+test('translations have all texts and the page uses only existing ones', () => {
   const en = readJson('public/i18n/en.json');
-  assert.deepEqual(Object.keys(cs).sort(), Object.keys(en).sort());
-  for (const text of [...Object.values(cs), ...Object.values(en)]) assert.ok(text.trim());
+  for (const file of readdirSync(new URL('public/i18n/', ROOT))) {
+    const texts = readJson(`public/i18n/${file}`);
+    assert.deepEqual(Object.keys(texts).sort(), Object.keys(en).sort(), file);
+    for (const [key, text] of Object.entries(texts)) assert.ok(text.trim(), `${file}: ${key}`);
+  }
   for (const [, key] of read('public/index.html').matchAll(/data-i18n="([^"]+)"/g)) {
     assert.ok(key in en, key);
   }
@@ -47,7 +49,7 @@ test('icons from the manifest exist', () => {
 test('every entry in instances.json is valid', () => {
   const raw = readJson('public/instances.json');
   assert.ok(Array.isArray(raw));
-  for (const lang of ['cs', 'en']) assert.equal(readInstances(raw, lang).length, raw.length);
+  for (const lang of ['cs', 'en', 'ru']) assert.equal(readInstances(raw, lang).length, raw.length);
 });
 
 test('instances: unsafe entries are dropped and missing translations replaced', () => {
@@ -66,6 +68,9 @@ test('instances: unsafe entries are dropped and missing translations replaced', 
   assert.deepEqual(readInstances(raw, 'en'), [
     { url: 'https://example.org/hra', themes: ['space', 'chess'], note: 'Ahoj', adminNote: '' },
   ]);
+  // Without a translation English comes first, then anything else.
+  assert.deepEqual(readInstances(raw, 'ru')[0].themes, ['space', 'chess']);
+  assert.equal(readInstances(raw, 'ru')[0].note, 'Ahoj');
   assert.deepEqual(readInstances({}, 'en'), []);
 });
 

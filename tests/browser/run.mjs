@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { ALPHABET } from '../alphabet.mjs';
+import { readGameData } from '../../public/js/game-data.js';
+import { alphabet } from '../alphabet.mjs';
 import { BROWSERS, Browser } from './webdriver.mjs';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
@@ -42,6 +43,7 @@ async function serve() {
   return { server, missing, replaced, url };
 }
 
+const GAME = JSON.parse(readFileSync(new URL('game.json', PUBLIC), 'utf8'));
 const READY = "return document.querySelector('#play')?.disabled === false";
 const LAST = "return document.querySelector('#stage').dataset.last ?? ''";
 const PLAYING = "return document.body.classList.contains('playing')";
@@ -346,27 +348,57 @@ const PARTS = {
     });
   },
 
-  async letters({ browser, url, step }) {
-    for (const lang of ['cs', 'en']) {
+  async letters({ browser, url, step, picture, missing, replaced }) {
+    const { data } = readGameData(GAME);
+    for (const lang of data.languages) {
       await step(`${lang}: every letter and digit shows its picture`, async () => {
         await open(browser, url);
         await browser.click(`input[name="lang"][value="${lang}"]`);
         await browser.click('#play');
-        const withoutWord = [];
-        for (const letter of ALPHABET[lang]) {
+        for (const letter of alphabet(data, lang)) {
           await browser.press(letter.toLowerCase());
           const [type, shown, name] = (await browser.run(LAST)).split(':');
           assert.deepEqual([type, shown], ['letter', letter]);
-          // The plain planet stands for a missing word, except for P as Planet.
-          if (name === 'planet' && letter !== 'P') withoutWord.push(letter);
+          // Accented letters without own words use those of the base letter.
+          const words = data.words[lang].get(letter);
+          if (!words) assert.notEqual(name, 'planet', letter);
+          else if (words.length === 0) assert.equal(name, 'planet', letter);
+          else
+            assert.ok(
+              words.some((word) => word.picture === name),
+              `${letter}: ${name}`,
+            );
         }
-        assert.deepEqual(withoutWord, lang === 'cs' ? ['Q', 'W'] : []);
+        await sleep(700);
+        await picture(`letters-${lang}`);
         for (const digit of '0123456789') {
           await browser.press(digit);
           assert.equal(await browser.run(LAST), `digit:${digit}`);
         }
       });
     }
+
+    await step('a language added only to game.json can be chosen and played', async () => {
+      const added = structuredClone(GAME);
+      added.words.de = { A: { apple: 'Apfel' } };
+      added.shapes.de = { circle: 'Kreis' };
+      replaced.set('game.json', JSON.stringify(added));
+      await open(browser, url);
+      const names = await browser.run(
+        "return [...document.querySelectorAll('#languages label')].map((l) => l.textContent.trim())",
+      );
+      assert.deepEqual(names, ['Čeština', 'English', 'Русский', 'Deutsch']);
+      await browser.click('input[name="lang"][value="de"]');
+      await open(browser, url);
+      assert.equal(await browser.run('return document.documentElement.lang'), 'de');
+      // Without its own file of texts, it uses the English ones.
+      assert.equal(await browser.run("return document.querySelector('#play').textContent"), 'Play');
+      await picture('languages');
+      await browser.click('#play');
+      await browser.press('a');
+      assert.equal(await browser.run(LAST), 'letter:A:apple');
+      assert.deepEqual([...new Set(missing.splice(0))], ['/AdamSmash/i18n/de.json']);
+    });
   },
 
   async phone({ browser, url, step, picture }) {

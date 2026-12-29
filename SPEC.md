@@ -8,7 +8,7 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 - a game that runs in the browser on desktop, tablet and mobile,
 - the option to install the website to the home screen through a web manifest,
 - offline play after the first complete load,
-- Czech and English.
+- Czech, English and Russian, with an easy way to add more languages.
 
 **Version 1 does not include:**
 - a native mobile app or app store releases,
@@ -43,7 +43,7 @@ Each instance shows:
 | `adminNote` | No | Note from the AdamSmash administrator, visibly labelled as such |
 
 - The list is stored in `instances.json` in the repository. Only the administrator edits it; there is no form or backend.
-- `themes`, `note` and `adminNote` can be given in Czech and English. If a translation is missing, the available text is shown.
+- `themes`, `note` and `adminNote` can be given in several languages. If a translation is missing, the English text is shown, or any other available one.
 - All values are displayed as plain text, never as HTML.
 - Links open in a new tab with `rel="noopener noreferrer"`.
 - To have an instance added, its owner opens an issue on GitHub. A link below the list opens a new issue whose title and text are pre-filled in the current language, with fields for the URL, themes and note. It needs a GitHub account.
@@ -62,6 +62,7 @@ Each instance shows:
 | Finger drag, or mouse movement with or without a button pressed | White and golden trail, like the tail of a comet |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
+- On a keyboard with another alphabet, for example a Czech one while the game is in Russian, every letter key stands for some letter of the chosen language, always the same one.
 - Holding a key down reacts again at most four times per second.
 - Multiple simultaneous touches are supported.
 - Objects disappear after 5 seconds, and at most 8 are on screen. An object that a new one would cover fades out early.
@@ -97,7 +98,7 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 - Space is the main theme, joined by chess pieces and two parrots: a kakariki and a budgie. Letters without any of these use another animal or object. Everything floats in space.
 - Chess pieces are drawn as large, friendly figures. The parrots are recognisable by species: a green kakariki with a red forehead, and a green and yellow budgie with barred wings.
 - An accented letter without its own word uses the word of its base letter (`Ě` → `E`), but the typed letter is displayed.
-- Letters with no word (Czech `Q`, `W`) appear on a plain planet, and the voice says nothing.
+- Letters with no word (Czech `Q`, `W`, Russian `Ъ`, `Ы`, `Ь`) appear on a plain planet, and the voice says nothing.
 
 **Word list (proposal):**
 
@@ -135,6 +136,40 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 | Z | Země | Zebra |
 | Ž | Žába | – |
 
+| Letter | Russian |
+|---|---|
+| А | Астронавт, Аист |
+| Б | Бабочка |
+| В | Венера |
+| Г | Галактика |
+| Д | Дом |
+| Е | Европа (moon of Jupiter) |
+| Ё | Ёлка |
+| Ж | Жук |
+| З | Земля, Звезда, Зебра |
+| И | Иглу |
+| Й | Йети |
+| К | Комета, Какарики, Кит, Ксилофон, Король, Конь |
+| Л | Луна, Лев, Лимон, Лягушка, Ладья |
+| М | Марс, Мороженое |
+| Н | Нептун, НЛО |
+| О | Обезьяна |
+| П | Плутон, Планета, Попугай, Пешка |
+| Р | Ракета, Рыба, Редис |
+| С | Солнце, Сатурн, Спутник, Сова, Слон (chess) |
+| Т | Телескоп |
+| У | Уран, Улитка |
+| Ф | Фотоаппарат, Ферзь |
+| Х | Хомяк |
+| Ц | Цветок |
+| Ч | Часы |
+| Ш | Шарик |
+| Щ | Щенок |
+| Ъ, Ы, Ь | – |
+| Э | Эскимо |
+| Ю | Юпитер |
+| Я | Яблоко |
+
 ### Hidden guests: Kuchtík and Buchtík
 The author's own parrots appear as a surprise. They are not part of the word list, because other families would not know the names.
 
@@ -162,19 +197,20 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Holding Esc always exits fullscreen; the browser does not allow this to be changed.
 
 ## 3. Languages
-- Czech and English. The default follows the browser language, falling back to English.
+- Czech, English and Russian. The default is the first language preferred by the browser that the game has, falling back to English.
+- Languages are not built into the code. Each language with words in `game.json` is offered on the start screen, under the name that the browser knows for its code. Nothing else is required.
 - The choice is stored in `localStorage`.
 - The language changes the texts, the voice and the set of randomly chosen letters.
-- Texts are stored in `cs.json` and `en.json`.
+- Texts are stored in `public/i18n/`, for example `cs.json`. Missing texts, or a missing file, are replaced by the English ones.
 
 ## 4. Sound
 - Effects: generated with the Web Audio API.
 - Voice: pre-made MP3 files for each language (words, digits, shapes). It is optional and on by default. The setting is shown only when the current language has recordings.
 - A word that has started is always finished. After it, only the most recently pressed one is said and the others are skipped, so the voice neither cuts words off nor falls behind.
 - A held key says its word only once.
-- Both languages use the same computer voice (see [ASSETS.md](ASSETS.md)). The setting says that it is one.
+- All languages use the same computer voice (see [ASSETS.md](ASSETS.md)). The setting says that it is one.
 - If a voice clip is missing, only the effect is played.
-- `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/cs/` and `en/` and listed in `public/voices.json`.
+- `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/`, in a folder for each language, and listed in `public/voices.json`.
 
 ## 5. Child safety
 - No rapid flashing: at most 3 flashes per second.
@@ -208,7 +244,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - On every push to `main`, once all checks pass: deployment to GitHub Pages, with a freshly generated file list in `sw.js`.
 - The tools come from the Alpine Linux repository in a container, not from the npm registry, and only actions made by GitHub are used. A stable Alpine release is used, so the tools do not change unexpectedly.
 - Forks can use the same workflow to publish their own version. The browser tests expect the original words, so they run only in the original repository.
-- Project-specific checks: every letter (including the Czech accented ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one (only in the original repository, so that forks can add silent words); every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
+- Project-specific checks: every letter (including the Czech accented and the Russian ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one (only in the original repository, so that forks can add silent words); every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
 **One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
@@ -224,6 +260,7 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 - [ ] The website can be added to the home screen on Android and iOS, and launches without the browser toolbar.
 - [ ] After the first complete load, the game starts and plays without an internet connection.
 - [ ] The screen stays on during play and may turn off once the timer runs out.
+- [ ] Adding a language needs only its words and shapes in `game.json`.
 - [ ] Changing a word, picture or photograph needs only `game.json` and the new files.
 - [ ] Random key mashing does not exit the game, except for the limitations listed in sections 2 and 5.
 
@@ -236,9 +273,9 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 
 **Selected backgrounds** (ESA/Webb, [CC BY 4.0](https://esawebb.org/copyright/)):
 
-| Photograph | Czech caption | English caption |
-|---|---|---|
-| [weic2205a](https://esawebb.org/images/weic2205a/) | Mlhovina Carina | Carina Nebula |
-| [weic2216b](https://esawebb.org/images/weic2216b/) | Pilíře stvoření | Pillars of Creation |
-| [weic2212a](https://esawebb.org/images/weic2212a/) | Mlhovina Tarantule | Tarantula Nebula |
-| [weic2211a](https://esawebb.org/images/weic2211a/) | Galaxie Kolo od vozu | Cartwheel Galaxy |
+| Photograph | Czech caption | English caption | Russian caption |
+|---|---|---|---|
+| [weic2205a](https://esawebb.org/images/weic2205a/) | Mlhovina Carina | Carina Nebula | Туманность Киля |
+| [weic2216b](https://esawebb.org/images/weic2216b/) | Pilíře stvoření | Pillars of Creation | Столпы Творения |
+| [weic2212a](https://esawebb.org/images/weic2212a/) | Mlhovina Tarantule | Tarantula Nebula | Туманность Тарантул |
+| [weic2211a](https://esawebb.org/images/weic2211a/) | Galaxie Kolo od vozu | Cartwheel Galaxy | Галактика Колесо Телеги |

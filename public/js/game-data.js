@@ -1,14 +1,14 @@
 // Reads game.json, the one file that people edit to make their own version of the
 // game. Mistakes are reported and skipped, so that one typo does not break everything.
 
-/** @typedef {'cs' | 'en'} Lang */
+/** @typedef {string} Lang code of a language, such as "cs" */
 /** @typedef {'laugh' | 'jump' | 'spin' | 'fly'} Reaction */
 /** @typedef {{ picture: string, name: string }} Word */
 /**
  * @typedef {object} Photo
  * @property {string} file path in assets/backgrounds/
  * @property {string} focus CSS object-position, what to keep visible on narrow screens
- * @property {Record<Lang, string>} name
+ * @property {Record<Lang, string>} name may miss some languages
  * @property {string} credit must stay complete and unchanged, see ASSETS.md
  * @property {string} license
  * @property {string} source
@@ -24,13 +24,14 @@
  * @property {Map<string, string>} guests what to type and which picture flies by
  * @property {Set<string>} textInside round pictures with room for text below the face
  * @property {Map<string, Reaction>} reactions
+ * @property {Lang[]} languages those that have words, in the order of the file
  * @property {Record<Lang, Map<string, Word[]>>} words
  * @property {Record<Lang, Word[]>} shapes
  * @property {Photo[]} photos
  */
 
-/** @type {readonly Lang[]} */
-const LANGS = ['cs', 'en'];
+/** The browser knows the names of languages by these codes. */
+export const LANG = /^[a-z]{2,3}$/;
 /** @type {readonly string[]} */
 const REACTIONS = ['laugh', 'jump', 'spin', 'fly'];
 const PICTURE = /^([\w-]+\/)?[\w-]+(\.(svg|png|jpg|webp))?$/;
@@ -84,11 +85,11 @@ export function readGameData(raw) {
       return [];
     });
 
-  /** @param {Lang} lang */
-  const letters = (lang) => {
+  /** @param {unknown} from @param {Lang} lang */
+  const letters = (from, lang) => {
     /** @type {Map<string, Word[]>} */
     const result = new Map();
-    for (const [key, value] of Object.entries(object(object(source.words, 'words')[lang], lang))) {
+    for (const [key, value] of Object.entries(object(from, `words, ${lang}`))) {
       const letter = key.normalize('NFC').toUpperCase();
       if (/^\p{L}$/u.test(letter)) result.set(letter, words(value, `words, ${lang}, ${letter}`));
       else problems.push(`words, ${lang}: "${key}" is not one letter.`);
@@ -136,13 +137,13 @@ export function readGameData(raw) {
       return [];
     }
     const names = object(photo.name, where);
-    const cs = text(names, 'cs', where);
-    const en = text(names, 'en', where);
     return [
       {
         file,
         focus: text(photo, 'focus', where, '50% 50%'),
-        name: { cs: cs || en, en: en || cs },
+        name: Object.fromEntries(
+          Object.keys(names).map((lang) => [lang, text(names, lang, where)]),
+        ),
         credit: text(photo, 'credit', where),
         license: text(photo, 'license', where),
         source: link,
@@ -150,15 +151,29 @@ export function readGameData(raw) {
     ];
   });
 
-  const allWords = { cs: letters('cs'), en: letters('en') };
+  /** @type {GameData['words']} */
+  const allWords = {};
+  /** @type {GameData['shapes']} */
+  const shapes = {};
   const shapeLists = object(source.shapes, 'shapes');
-  const shapes = {
-    cs: words(shapeLists.cs, 'shapes, cs'),
-    en: words(shapeLists.en, 'shapes, en'),
-  };
-  for (const lang of LANGS) {
-    if (allWords[lang].size === 0) problems.push(`words: the language "${lang}" is missing.`);
+  for (const [lang, value] of Object.entries(object(source.words, 'words'))) {
+    if (!LANG.test(lang)) {
+      problems.push(`words: "${lang}" is not a code of a language, such as "en".`);
+      continue;
+    }
+    const known = letters(value, lang);
+    if (known.size === 0) {
+      problems.push(`words: the language "${lang}" has no letters.`);
+      continue;
+    }
+    allWords[lang] = known;
+    shapes[lang] = words(shapeLists[lang], `shapes, ${lang}`);
     if (shapes[lang].length === 0) problems.push(`shapes: the language "${lang}" is missing.`);
+  }
+  const languages = Object.keys(allWords);
+  if (languages.length === 0) problems.push('words: there is no language.');
+  for (const lang of Object.keys(shapeLists)) {
+    if (!(lang in allWords)) problems.push(`shapes: the language "${lang}" has no words.`);
   }
 
   /** @param {string} key */
@@ -181,6 +196,7 @@ export function readGameData(raw) {
       list(source.textInside, 'textInside').filter((picture) => isPicture(picture, 'textInside')),
     ),
     reactions,
+    languages,
     words: allWords,
     shapes,
     photos,
@@ -206,7 +222,7 @@ export function allPictures(data) {
       data.sleepPicture,
       'star', // counts the digits
       ...data.guests.values(),
-      ...LANGS.flatMap((lang) => [
+      ...data.languages.flatMap((lang) => [
         ...[...data.words[lang].values()].flat().map((word) => word.picture),
         ...data.shapes[lang].map((shape) => shape.picture),
       ]),

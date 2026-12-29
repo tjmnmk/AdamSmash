@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><path id="b" d="M100 62C120 44 176 46 178 104C180 150 146 188 122 184C112 182 108 180 100 180C92 180 88 182 78 184C54 188 20 150 22 104C24 46 80 44 100 62Z"/><path id="l" d="M108 40C112 18 134 10 158 16C154 38 132 50 108 40Z"/><path id="s" d="M100 64C100 48 98 36 90 24"/></defs>
+  <g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"><use href="#b"/><use href="#l"/><use href="#s" fill="none" stroke-width="25"/></g>
+  <g stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><use href="#s" fill="none" stroke-width="14"/><use href="#s" fill="none" stroke="#a8693f" stroke-width="5"/><use href="#l" fill="#5cc94f"/><use href="#b" fill="#ff5a5f"/></g>
+  <path d="M42 94Q46 74 64 70" fill="none" stroke="#ffb3b5" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(100 112)"><g fill="#ffc2c4" opacity=".8"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

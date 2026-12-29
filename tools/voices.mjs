@@ -1,4 +1,4 @@
-// Lists the recordings that are still missing: node tools/voices.mjs [cs] [en]
+// Lists the recordings that are still missing: node tools/voices.mjs [cs] [en] ...
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readGameData } from '../public/js/game-data.js';
@@ -12,7 +12,7 @@ export const recordingFile = (lang, clip) => new URL(`assets/voice/${lang}/${cli
 /**
  * Everything the voice can say in one language.
  * @param {import('../public/js/game-data.js').GameData} data
- * @param {'cs' | 'en'} lang
+ * @param {string} lang
  * @returns {Map<string, string>} name of the recording and what to say
  */
 export function neededRecordings(data, lang) {
@@ -35,7 +35,7 @@ export function neededRecordings(data, lang) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { data } = readGameData(JSON.parse(readFileSync(new URL('game.json', PUBLIC), 'utf8')));
-  const langs = process.argv.length > 2 ? process.argv.slice(2) : ['cs', 'en'];
+  const langs = process.argv.length > 2 ? process.argv.slice(2) : data.languages;
   for (const lang of langs) {
     const needed = [...neededRecordings(data, lang)];
     const missing = needed.filter(([clip]) => !existsSync(recordingFile(lang, clip)));

@@ -1,9 +1,9 @@
 import { TIMER_CHOICES, bedtime } from './bedtime.js';
-import { allPictures, readGameData } from './game-data.js';
+import { LANG, allPictures, readGameData } from './game-data.js';
 import { GuestCounter } from './guests.js';
 import { HeldKeys } from './held-keys.js';
 import { setUpInstall } from './install.js';
-import { issueLink, readInstances } from './instances.js';
+import { issueLink, localized, readInstances } from './instances.js';
 import { Background, photoCredit } from './photos.js';
 import { Sound, wordClip } from './sound.js';
 import { Stage } from './stage.js';
@@ -35,6 +35,7 @@ const playButton = find('#play', HTMLButtonElement);
 const exitButton = find('#exit', HTMLButtonElement);
 const volumeInput = find('#volume', HTMLInputElement);
 const voiceInput = find('#voice', HTMLInputElement);
+const languages = find('#languages', HTMLFieldSetElement);
 const nightInput = find('#night', HTMLInputElement);
 const timerSelect = find('#timer', HTMLSelectElement);
 const canvas = find('#stage', HTMLCanvasElement);
@@ -60,7 +61,7 @@ let playing = false;
 let asleep = false;
 let startedAt = 0;
 /** @type {Record<Lang, Record<string, string>>} */
-let texts = { cs: {}, en: {} };
+let texts = {};
 /** @type {unknown} */
 let instances = [];
 
@@ -86,15 +87,14 @@ const settings = {
   },
 };
 
-/** @returns {Lang} */
-function initialLang() {
-  const saved = settings.get('lang');
-  if (saved === 'cs' || saved === 'en') return saved;
-  return navigator.language.toLowerCase().startsWith('cs') ? 'cs' : 'en';
+/** The language chosen last time, then those that the browser prefers. @returns {Lang[]} */
+function preferredLangs() {
+  const browser = navigator.languages.map((code) => code.toLowerCase().split('-')[0]);
+  return [settings.get('lang') ?? '', ...browser, 'en'].filter((code) => LANG.test(code));
 }
 
-/** @param {string} key */
-const text = (key) => texts[lang][key] ?? '';
+/** A language without its own file of texts, or with a part of it, uses English. @param {string} key */
+const text = (key) => texts[lang]?.[key] ?? texts.en?.[key] ?? '';
 
 /** @param {Lang} newLang */
 function setLang(newLang) {
@@ -104,21 +104,46 @@ function setLang(newLang) {
     element.textContent = text(element.getAttribute('data-i18n') ?? '');
   }
   exitButton.setAttribute('aria-label', text('exit'));
-  for (const radio of document.querySelectorAll('input[name="lang"]')) {
-    if (radio instanceof HTMLInputElement) radio.checked = radio.value === lang;
-  }
+  for (const radio of languages.querySelectorAll('input')) radio.checked = radio.value === lang;
   for (const option of timerSelect.options) {
     const minutes = Number(option.value);
     option.textContent = minutes === 0 ? text('timerOff') : `${minutes} ${text('timerMinutes')}`;
   }
   // Without recordings the choice would do nothing.
-  find('.voice', HTMLElement).hidden = sound.clips[lang].size === 0;
+  find('.voice', HTMLElement).hidden = !sound.clips[lang]?.size;
   background.setLang(lang, text('photoLabel'));
   renderInstances();
   renderCredits();
 }
 
 /* ---------- Start screen ---------- */
+
+/** "Čeština" for "cs". The browser knows the names, so game.json does not need them. @param {Lang} code */
+function languageName(code) {
+  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+}
+
+/** Offers every language that has words in game.json. */
+function renderLanguages() {
+  languages.hidden = game.languages.length < 2;
+  languages.append(
+    ...game.languages.map((code) => {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'lang';
+      radio.value = code;
+      radio.addEventListener('change', () => {
+        setLang(code);
+        settings.set('lang', code);
+      });
+      label.lang = code;
+      label.append(radio, ` ${languageName(code)}`);
+      return label;
+    }),
+  );
+}
 
 /** @param {string} url */
 function externalLink(url) {
@@ -168,7 +193,7 @@ function renderCredits() {
   find('#credits', HTMLElement).replaceChildren(
     ...game.photos.map((photo) => {
       const item = document.createElement('li');
-      item.append(line(photo.name[lang], photoCredit(photo, ', ')));
+      item.append(line(localized(photo.name, lang), photoCredit(photo, ', ')));
       if (photo.source) item.append(externalLink(photo.source));
       return item;
     }),
@@ -425,6 +450,12 @@ async function loadJson(url, fallback) {
   }
 }
 
+/** @param {Lang[]} codes */
+async function loadTexts(codes) {
+  const files = await Promise.all(codes.map((code) => loadJson(`i18n/${code}.json`, {})));
+  texts = { ...texts, ...Object.fromEntries(codes.map((code, index) => [code, files[index]])) };
+}
+
 function registerServiceWorker() {
   // On a developer's machine old files would be served; add ?sw to test offline play.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -475,27 +506,19 @@ async function main() {
     if (playing) applyMood();
   }, 1000);
 
-  for (const radio of document.querySelectorAll('input[name="lang"]')) {
-    radio.addEventListener('change', () => {
-      if (!(radio instanceof HTMLInputElement) || !radio.checked) return;
-      setLang(radio.value === 'cs' ? 'cs' : 'en');
-      settings.set('lang', lang);
-    });
-  }
-
-  const [rawGame, cs, en, instanceList, voices] = await Promise.all([
+  const [rawGame, instanceList, voices] = await Promise.all([
     loadJson('game.json', null),
-    loadJson('i18n/cs.json', {}),
-    loadJson('i18n/en.json', {}),
     loadJson('instances.json', []),
     loadJson('voices.json', {}),
+    loadTexts(['en']),
   ]);
-  texts = { cs, en };
   instances = instanceList;
-  sound.clips = { cs: new Set(voices.cs), en: new Set(voices.en) };
+  for (const code of Object.keys(voices)) sound.clips[code] = new Set(voices[code]);
 
   if (rawGame === null) {
-    setLang(initialLang());
+    const [code] = preferredLangs();
+    await loadTexts([code]);
+    setLang(code);
     renderProblems([text('gameDataBroken')]);
     return;
   }
@@ -508,7 +531,11 @@ async function main() {
   find('#source', HTMLElement).hidden = !game.sourceUrl;
   find('#source a', HTMLAnchorElement).href = game.sourceUrl;
 
-  setLang(initialLang());
+  await loadTexts(game.languages.filter((code) => code !== 'en'));
+  renderLanguages();
+  setLang(
+    preferredLangs().find((code) => game.languages.includes(code)) ?? game.languages[0] ?? 'en',
+  );
   renderProblems(problems);
   background.start(game.photos);
   stage.start();

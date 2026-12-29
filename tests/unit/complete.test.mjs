@@ -7,7 +7,7 @@ import { pictureUrl, readGameData } from '../../public/js/game-data.js';
 import { wordClip } from '../../public/js/sound.js';
 import { Words } from '../../public/js/words.js';
 import { neededRecordings, recordingFile } from '../../tools/voices.mjs';
-import { ALPHABET } from '../alphabet.mjs';
+import { alphabet } from '../alphabet.mjs';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, PUBLIC), 'utf8'));
@@ -20,10 +20,10 @@ function checkPicture(picture, key) {
   assert.ok(existsSync(new URL(url, PUBLIC)), `${key}: ${url} is missing`);
 }
 
-for (const lang of ['cs', 'en']) {
+for (const lang of data.languages) {
   test(`${lang}: every key shows a picture`, () => {
     // A letter without a word is fine only when game.json says so with {}.
-    for (const letter of ALPHABET[lang]) {
+    for (const letter of alphabet(data, lang)) {
       for (const key of [letter, letter.toLowerCase()]) {
         const input = words.key(key, lang);
         assert.equal(input.type, 'letter', key);
@@ -47,7 +47,7 @@ for (const lang of ['cs', 'en']) {
 
   test(`${lang}: every digit and name has a voice`, (t) => {
     const needed = [...neededRecordings(data, lang).keys()];
-    const listed = readJson('voices.json')[lang];
+    const listed = readJson('voices.json')[lang] ?? [];
     const folder = new URL('./', recordingFile(lang, 'any'));
     const files = existsSync(folder) ? readdirSync(folder) : [];
     assert.deepEqual(

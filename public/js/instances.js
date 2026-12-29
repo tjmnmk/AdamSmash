@@ -1,17 +1,18 @@
 /** @typedef {import('./words.js').Lang} Lang */
-/** @typedef {string | Partial<Record<Lang, string>>} Localized */
 /** @typedef {{ url: string, themes: string[], note: string, adminNote: string }} Instance */
 
 /**
- * The text in the given language, or in the other one when it is missing.
+ * The text in the given language. When it is missing, in English or any other one.
  * @param {unknown} value
  * @param {Lang} lang
  */
 export function localized(value, lang) {
   if (typeof value === 'string') return value;
   if (typeof value !== 'object' || value === null) return '';
-  const texts = /** @type {Partial<Record<Lang, unknown>>} */ (value);
-  const text = texts[lang] || texts.cs || texts.en;
+  const texts = /** @type {Record<Lang, unknown>} */ (value);
+  const text = [texts[lang], texts.en, ...Object.values(texts)].find(
+    (candidate) => typeof candidate === 'string' && candidate,
+  );
   return typeof text === 'string' ? text : '';
 }
 

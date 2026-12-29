@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs><path id="b" d="M40 90H160V180H40Z"/><path id="r" d="M100 22L184 98H16Z"/><path id="h" d="M132 26H154V72H132Z"/></defs>
+  <g fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"><use href="#b"/><use href="#r"/><use href="#h"/></g>
+  <g stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><use href="#h" fill="#c98a4f"/><use href="#b" fill="#ffe3a8"/><use href="#r" fill="#ff6b57"/><path d="M84 180V164A16 16 0 0 1 116 164V180Z" fill="#a8693f"/><circle cx="100" cy="66" r="14" fill="#9be3ff"/><path d="M100 52V80M86 66H114" stroke-width="4"/></g>
+  <g transform="translate(100 116)"><g fill="#ff8fab" opacity=".8"><ellipse cx="-36" cy="16" rx="8" ry="5.500"/><ellipse cx="36" cy="16" rx="8" ry="5.500"/></g><g fill="#2b2350"><ellipse cx="-19" cy="0" rx="7" ry="10"/><ellipse cx="19" cy="0" rx="7" ry="10"/></g><g fill="#fff"><circle cx="-17" cy="-4" r="3"/><circle cx="21" cy="-4" r="3"/></g><path d="M-11 15Q0 26 11 15" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

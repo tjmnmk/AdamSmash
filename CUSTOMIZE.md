@@ -15,7 +15,7 @@ The source code is at <https://github.com/tjmnmk/AdamSmash>. There is nothing to
 
 **On your own web server:** download the repository and upload the folder `public/`, which is the whole website. The server must use HTTPS.
 
-To try it on your computer, run `python3 -m http.server --directory public 8000` and open <http://localhost:8000>.
+To try it on your computer, run `python3 -m http.server --directory public 8000` and open <http://localhost:8000>. After a change, reload the page with Ctrl+Shift+R (Cmd+Shift+R on a Mac). An ordinary reload may mix new files with old ones that the browser remembers.
 
 ## 2. Edit `public/game.json`
 

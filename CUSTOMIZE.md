@@ -74,12 +74,13 @@ Put them in a new folder in `public/assets/backgrounds/` and add each one to `ph
 
 ## 5. Voice
 
-The Czech names are spoken aloud. Each recording belongs to a picture, not to the name written in `game.json`:
+The names are spoken aloud by a computer voice. Each recording belongs to a picture, not to the name written in `game.json`:
 
 - New pictures without a recording are simply silent.
 - If you only **change the name** of a picture, the voice still says the old one. Replace the recording, or remove it as described below.
 - To add a recording, save it as an MP3 in `public/assets/voice/cs/` (or `en/`) and add its name without `.mp3` to [public/voices.json](public/voices.json). `cow` needs `word-cow.mp3`, `mine/cat.png` needs `word-mine-cat.mp3`, and the digit 5 needs `digit-5.mp3`.
 - To remove a recording, delete both the file and its line in `voices.json`.
+- If you record all the words yourself, remove "computer voice" from the text `voice` in `public/i18n/cs.json` and `en.json`. Otherwise keep it, because the license of the original recordings requires it.
 
 `node tools/voices.mjs` lists the recordings that are missing.
 

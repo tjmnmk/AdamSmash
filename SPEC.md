@@ -119,7 +119,7 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 | M | Mars, Měsíc | Mars, Moon |
 | N | Neptun | Neptune |
 | O | Opice | Owl |
-| P | Pluto, Planeta, Pěšáček | Pluto, Planet, Pawn |
+| P | Pluto, Planeta, Pěšák | Pluto, Planet, Pawn |
 | Q | – | Queen (chess) |
 | R | Raketa | Rocket, Rook |
 | Ř | Ředkvička | – |
@@ -172,7 +172,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Voice: pre-made MP3 files for each language (words, digits, shapes). It is optional and on by default. The setting is shown only when the current language has recordings.
 - A word that has started is always finished. After it, only the most recently pressed one is said and the others are skipped, so the voice neither cuts words off nor falls behind.
 - A held key says its word only once.
-- The Czech recordings are generated with the synthetic voice "Jirka" (see [ASSETS.md](ASSETS.md)). There are no English recordings yet.
+- Both languages use the same computer voice (see [ASSETS.md](ASSETS.md)). The setting says that it is one.
 - If a voice clip is missing, only the effect is played.
 - `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/cs/` and `en/` and listed in `public/voices.json`.
 
@@ -242,6 +242,3 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 | [weic2216b](https://esawebb.org/images/weic2216b/) | Pilíře stvoření | Pillars of Creation |
 | [weic2212a](https://esawebb.org/images/weic2212a/) | Mlhovina Tarantule | Tarantula Nebula |
 | [weic2211a](https://esawebb.org/images/weic2211a/) | Galaxie Kolo od vozu | Cartwheel Galaxy |
-
-## 10. Open questions
-1. Which voice will say the English words?

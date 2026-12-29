@@ -27,5 +27,6 @@
   "instancesIssue": "Open an issue on GitHub",
   "issueTitle": "New instance",
   "issueBody": "I would like to add my AdamSmash instance.\n\nURL (https): \nThemes: \nNote (optional): \n",
-  "creditsTitle": "Photo credits"
+  "creditsTitle": "Photo credits",
+  "sourceCode": "Source code on GitHub"
 }

@@ -72,10 +72,12 @@ const PARTS = {
       assert.equal(await browser.run('return document.documentElement.lang'), 'cs');
     });
 
-    await step('other instances can be added through an issue on GitHub', async () => {
+    await step('the source code and a new issue on GitHub are linked', async () => {
       await browser.click('#instances summary');
       const href = await browser.run("return document.querySelector('#instances-issue').href");
       assert.match(href, /^https:\/\/github\.com\/tjmnmk\/AdamSmash\/issues\/new\?title=Nov/);
+      const source = await browser.run("return document.querySelector('#source a').href");
+      assert.equal(source, 'https://github.com/tjmnmk/AdamSmash');
       await browser.run("document.querySelector('#instances').scrollIntoView()");
       await picture('instances');
       await browser.click('#instances summary');

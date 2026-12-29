@@ -16,6 +16,7 @@
 /**
  * @typedef {object} GameData
  * @property {string} title
+ * @property {string} sourceUrl where the source code is
  * @property {string} newInstanceUrl GitHub page where people ask to be listed
  * @property {string} pictureFolder
  * @property {string} emptyLetterPicture shown for letters without any word
@@ -160,15 +161,18 @@ export function readGameData(raw) {
     if (shapes[lang].length === 0) problems.push(`shapes: the language "${lang}" is missing.`);
   }
 
-  let newInstanceUrl = text(source, 'newInstanceUrl', 'game.json');
-  if (newInstanceUrl && !HTTPS.test(newInstanceUrl)) {
-    problems.push('game.json: "newInstanceUrl" must start with https://.');
-    newInstanceUrl = '';
-  }
+  /** @param {string} key */
+  const link = (key) => {
+    const url = text(source, key, 'game.json');
+    if (!url || HTTPS.test(url)) return url;
+    problems.push(`game.json: "${key}" must start with https://.`);
+    return '';
+  };
 
   const data = {
     title: text(source, 'title', 'game.json', 'AdamSmash'),
-    newInstanceUrl,
+    sourceUrl: link('sourceUrl'),
+    newInstanceUrl: link('newInstanceUrl'),
     pictureFolder: text(source, 'pictureFolder', 'game.json', 'adamsmash'),
     emptyLetterPicture: text(source, 'emptyLetterPicture', 'game.json', 'planet'),
     sleepPicture: text(source, 'sleepPicture', 'game.json', 'sleeping-moon'),

@@ -488,6 +488,8 @@ async function main() {
   guests = new GuestCounter([...game.guests.keys()]);
   document.title = game.title;
   find('h1', HTMLElement).textContent = game.title;
+  find('#source', HTMLElement).hidden = !game.sourceUrl;
+  find('#source a', HTMLAnchorElement).href = game.sourceUrl;
 
   setLang(initialLang());
   renderProblems(problems);

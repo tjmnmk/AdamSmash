@@ -27,5 +27,6 @@
   "instancesIssue": "Založte ticket na GitHubu",
   "issueTitle": "Nová instance",
   "issueBody": "Chci přidat svou instanci hry AdamSmash.\n\nURL (https): \nTémata: \nPoznámka (nepovinná): \n",
-  "creditsTitle": "Autoři fotografií"
+  "creditsTitle": "Autoři fotografií",
+  "sourceCode": "Zdrojový kód na GitHubu"
 }

@@ -4,7 +4,7 @@ You can run your own AdamSmash with your own words, pictures and photographs. Al
 
 ## 1. Copy the game
 
-Fork the repository on GitHub, or download it. The folder `public/` is the whole website: put it on any web server that uses HTTPS. There is nothing to install or build.
+The source code is at <https://github.com/tjmnmk/AdamSmash>. Fork the repository there, or download it. The folder `public/` is the whole website: put it on any web server that uses HTTPS. There is nothing to install or build.
 
 To try it on your computer, run `python3 -m http.server --directory public 8000` and open <http://localhost:8000>.
 
@@ -13,6 +13,7 @@ To try it on your computer, run `python3 -m http.server --directory public 8000`
 | Setting | Meaning |
 |---|---|
 | `title` | Name of the game on the start screen |
+| `sourceUrl` | Link to the source code at the bottom of the start screen. Change it to your fork if you changed the code; `""` hides the link. |
 | `newInstanceUrl` | GitHub page where people ask to be listed under *Other instances*. Keep it to send them to the original game; `""` hides the link. |
 | `pictureFolder` | Default folder in `public/assets/pictures/` |
 | `words` | Pictures and names for each letter, in Czech (`cs`) and English (`en`) |

@@ -27,6 +27,7 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 - A **Play** button that enables sound and enters fullscreen where the device supports it.
 - Settings: language, volume, night mode and timer. They are remembered on the device.
 - An **Other instances** box (see below).
+- A link to the source code on GitHub at the very bottom.
 
 ### Other instances
 AdamSmash can be hosted by other people, for example with different themes. The start screen lists the known instances in a box below the Play button.
@@ -203,7 +204,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Project-specific checks: every word has a picture and translations, every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
-**One settings file for own instances:** `public/game.json` holds the title, the link for adding instances, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
+**One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
 
 ## 7. Supported browsers
 Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS. Fullscreen may be unavailable on iPhone, and the game must work without it.

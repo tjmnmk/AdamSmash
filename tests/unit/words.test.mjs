@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readGameData } from '../../public/js/game-data.js';
 import { GuestCounter } from '../../public/js/guests.js';
 import { letterClip } from '../../public/js/sound.js';
 import { Words, baseLetters } from '../../public/js/words.js';
 
-const file = new URL('../../public/game.json', import.meta.url);
-const { data } = readGameData(JSON.parse(readFileSync(file, 'utf8')));
+// Own words, so that the tests also pass for people who change game.json.
+const { data } = readGameData({
+  words: {
+    cs: { E: { europa: 'Europa' }, Q: {}, Z: { earth: 'Země' }, Ž: { frog: 'Žába' } },
+    en: { E: { earth: 'Earth' }, S: { sun: 'Sun' } },
+  },
+});
 const words = new Words(data.words);
 const GUESTS = ['kuchtik', 'buchtik'];
 

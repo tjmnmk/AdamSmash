@@ -4,7 +4,16 @@ You can run your own AdamSmash with your own words, pictures and photographs. Al
 
 ## 1. Copy the game
 
-The source code is at <https://github.com/tjmnmk/AdamSmash>. Fork the repository there, or download it. The folder `public/` is the whole website: put it on any web server that uses HTTPS. There is nothing to install or build.
+The source code is at <https://github.com/tjmnmk/AdamSmash>. There is nothing to install or build. Choose one of these ways:
+
+**On GitHub, for free:**
+
+1. Fork the repository.
+2. In your fork, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Open the **Actions** tab and allow workflows to run.
+4. Edit the files directly on the GitHub website. After each change on the `main` branch, GitHub checks the game and publishes it at `https://YOUR-NAME.github.io/AdamSmash/` within a few minutes. If a check fails, nothing is published and the **Actions** tab says why.
+
+**On your own web server:** download the repository and upload the folder `public/`, which is the whole website. The server must use HTTPS.
 
 To try it on your computer, run `python3 -m http.server --directory public 8000` and open <http://localhost:8000>.
 
@@ -72,8 +81,8 @@ Put them in a new folder in `public/assets/backgrounds/` and add each one to `ph
 ## 6. Before you publish
 
 1. The name and the icon on the home screen are in `public/manifest.webmanifest` and `public/icons/`.
-2. Run `node tools/update-sw.mjs` after **every** change in `public/`. It updates the list of files for offline play. Without it, people who have already visited the game keep the old version.
-3. If you have Node.js, `node --test tests/unit/*.test.mjs` checks that every picture exists, every word starts with its letter and every photograph is credited.
+2. Only on your own web server: run `node tools/update-sw.mjs` after **every** change in `public/` (it needs [Node.js](https://nodejs.org)). It updates the list of files for offline play. Without it, people who have already visited the game keep the old version. GitHub does this for you.
+3. To check your changes on your computer, `node --test tests/unit/*.test.mjs` checks that every picture exists, every word starts with its letter and every photograph is credited.
 
 ## 7. Get listed
 

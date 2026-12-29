@@ -1,0 +1,107 @@
+# Checks every change. When a change on main passes, the game is published on GitHub Pages.
+#
+# The tools come from the Arch Linux repository, never from the npm registry,
+# and only actions made by GitHub itself are used.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A deployment that has started should finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  code:
+    name: Code and content
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 10
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed git nodejs typescript eslint prettier
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Types
+        run: tsc -p .
+      - name: Lint
+        run: eslint public tests tools
+      - name: Formatting
+        run: prettier --check public tests tools ./*.js ./*.json
+      # The published version always gets a fresh list, so an old one is not an error here.
+      - name: Update the list of offline files
+        run: node tools/update-sw.mjs
+      - name: Unit tests
+        run: node --test tests/unit/*.test.mjs
+
+  browser:
+    name: Play in ${{ matrix.browser }}
+    # These tests expect the original words, so changed copies of the game skip them.
+    if: github.repository == 'tjmnmk/AdamSmash'
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      # Browsers crash with the default 64 MB of shared memory.
+      options: --shm-size=2g
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            packages: chromium
+          - browser: firefox
+            packages: firefox geckodriver
+    steps:
+      - name: Install the browser
+        run: pacman -Syu --noconfirm --needed git nodejs ttf-dejavu ${{ matrix.packages }}
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Update the list of offline files
+        run: node tools/update-sw.mjs
+      - name: Play the game
+        run: node tests/browser/run.mjs ${{ matrix.browser }}
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: [code, browser]
+    # Runs also when the browser tests were skipped, but never after a failure.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      needs.code.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.browser.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Update the list of offline files
+        run: node tools/update-sw.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

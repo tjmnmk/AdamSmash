@@ -199,8 +199,10 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 **Repository and hosting:** a public GitHub repository, with the game deployed to GitHub Pages over HTTPS. The custom domain is `adamsmash.kuchtik.eu`; `kuchtik.eu` is registered and shared by several projects, each on its own subdomain. Until it is set up, the game runs under `/AdamSmash/`, so all addresses in the game are relative.
 
 **CI (GitHub Actions):**
-- On every push and pull request: type checking, ESLint, Prettier, unit tests, and browser tests in Chromium and Firefox, and in WebKit if it is available, including phone-sized windows.
-- On every push to `main`, once all checks pass: deployment to GitHub Pages.
+- On every push to `main` and every pull request: type checking, ESLint, Prettier, unit tests, and browser tests in Chromium and Firefox, including phone-sized windows. WebKit is only tested locally for now.
+- On every push to `main`, once all checks pass: deployment to GitHub Pages, with a freshly generated file list in `sw.js`.
+- The tools come from the Arch Linux repository in a container, not from the npm registry, and only actions made by GitHub are used.
+- Forks can use the same workflow to publish their own version. The browser tests expect the original words, so they run only in the original repository.
 - Project-specific checks: every word has a picture and translations, every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 

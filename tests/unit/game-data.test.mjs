@@ -21,10 +21,9 @@ test('every picture exists', () => {
 });
 
 test('every photograph exists and has a name and a credit', () => {
-  assert.ok(data.photos.length > 0);
   for (const photo of data.photos) {
     assert.ok(existsSync(new URL(`assets/backgrounds/${photo.file}`, PUBLIC)), photo.file);
-    for (const value of [photo.name.cs, photo.name.en, photo.credit, photo.license, photo.source]) {
+    for (const value of [photo.name.cs, photo.name.en, photo.credit, photo.license]) {
       assert.ok(value, `${photo.file}: something is not filled in`);
     }
   }

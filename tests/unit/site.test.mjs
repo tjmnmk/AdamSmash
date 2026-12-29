@@ -20,7 +20,8 @@ test('every photograph is used and credited in ASSETS.md', () => {
     photos.map((photo) => photo.file).sort(),
   );
   const rows = read('ASSETS.md').split('\n');
-  for (const { source, credit } of photos) {
+  // Photographs without a source are the author's own.
+  for (const { source, credit } of photos.filter((photo) => photo.source)) {
     const row = rows.find((text) => text.includes(source));
     assert.ok(row, `${source} is not in ASSETS.md`);
     assert.ok(row.includes(`| ${credit} |`), `The credit of ${source} differs`);

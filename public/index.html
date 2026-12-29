@@ -39,10 +39,7 @@
       <h1>AdamSmash</h1>
       <p data-i18n="tagline"></p>
       <button id="play" type="button" data-i18n="play" disabled></button>
-      <div>
-        <button id="install" type="button" data-i18n="install" hidden></button>
-        <p id="install-help" data-i18n="installHelpApple" hidden></p>
-      </div>
+      <div><button id="install" type="button" data-i18n="install" hidden></button></div>
 
       <section id="problems" hidden>
         <strong data-i18n="problemsTitle"></strong>
@@ -106,6 +103,12 @@
         <a target="_blank" rel="noopener noreferrer" data-i18n="sourceCode"></a>
       </p>
     </main>
+
+    <dialog id="install-help" aria-labelledby="install-help-title">
+      <h2 id="install-help-title" data-i18n="install"></h2>
+      <p data-i18n="installHelpApple"></p>
+      <button type="button" data-i18n="ok"></button>
+    </dialog>
 
     <button id="exit" type="button" hidden>
       <svg viewBox="0 0 48 48" aria-hidden="true">

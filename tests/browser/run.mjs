@@ -317,10 +317,18 @@ const PARTS = {
   },
 
   async files({ browser, url, step, picture, server, replaced }) {
-    await step('the install button opens the dialog of the browser', async () => {
+    await step('the install button opens instructions or the dialog of the browser', async () => {
       const hidden = "return document.querySelector('#install').hidden";
       await open(browser, url);
       await browser.click(CZECH);
+      if (await browser.run("return navigator.userAgent.includes('Firefox')")) {
+        const opened = "return document.querySelector('#install-help').open";
+        await browser.click('#install');
+        assert.equal(await browser.run(opened), true);
+        await picture('install-help');
+        await browser.click('#install-help button');
+        assert.equal(await browser.run(opened), false);
+      }
       // Browsers without a real dialog are only told that there is one.
       await browser.run(`
         const event = new Event('beforeinstallprompt', { cancelable: true });

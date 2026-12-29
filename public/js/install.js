@@ -29,7 +29,7 @@ function isInstalled() {
  * Shows the button only where it can do something: it either installs the game or
  * opens the instructions. Call it before the texts are filled in.
  * @param {HTMLButtonElement} button
- * @param {HTMLElement} instructions
+ * @param {HTMLDialogElement} instructions
  */
 export function setUpInstall(button, instructions) {
   /** @type {InstallEvent | null} */
@@ -46,7 +46,7 @@ export function setUpInstall(button, instructions) {
   });
   button.addEventListener('click', () => {
     if (!offer) {
-      instructions.hidden = !instructions.hidden;
+      instructions.showModal();
       return;
     }
     // An offer works only once. After a refusal the browser may send a new one.
@@ -55,9 +55,11 @@ export function setUpInstall(button, instructions) {
     offer = null;
   });
 
+  instructions.querySelector('button')?.addEventListener('click', () => instructions.close());
+
   const help = installHelp(navigator);
   if (help && !isInstalled()) {
-    instructions.dataset.i18n = help;
+    instructions.querySelector('p')?.setAttribute('data-i18n', help);
     button.hidden = false;
   }
 }

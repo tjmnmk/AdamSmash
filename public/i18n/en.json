@@ -1,6 +1,7 @@
 {
   "tagline": "Space-themed key smashing for the little ones",
   "play": "Play",
+  "ok": "OK",
   "install": "Install as an app",
   "installHelpFirefox": "Firefox: open the browser menu (three dots) and choose to install the game or add it to the home screen. The game then starts from its icon like any other app.",
   "installHelpFirefoxDesktop": "Firefox on a computer: on Windows, click the button in the address bar that adds the site to the taskbar. On Linux this feature is usually turned off, and on a Mac it is missing. There, install the game in Chrome, Chromium or Edge. You can still play here in Firefox as usual.",

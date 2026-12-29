@@ -429,7 +429,7 @@ function registerServiceWorker() {
 
 async function main() {
   // First, because the browser may offer the installation at any moment.
-  setUpInstall(find('#install', HTMLButtonElement), find('#install-help', HTMLElement));
+  setUpInstall(find('#install', HTMLButtonElement), find('#install-help', HTMLDialogElement));
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   stage.reducedMotion = motion.matches;

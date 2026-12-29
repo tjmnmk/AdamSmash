@@ -1,6 +1,7 @@
 {
   "tagline": "Vesmírné mlácení do kláves pro nejmenší",
   "play": "Hrát",
+  "ok": "OK",
   "install": "Nainstalovat jako aplikaci",
   "installHelpFirefox": "Firefox: otevřete nabídku prohlížeče (tři tečky) a vyberte přidání na plochu nebo instalaci. Hra se pak spouští ikonou jako každá jiná aplikace.",
   "installHelpFirefoxDesktop": "Firefox na počítači: ve Windows klepněte v adresním řádku na tlačítko pro přidání na hlavní panel. Na Linuxu bývá tato funkce vypnutá a na Macu chybí. Tam hru nainstalujte v Chromu, Chromiu nebo Edge. Hrát můžete normálně i tady ve Firefoxu.",

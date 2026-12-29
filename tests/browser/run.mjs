@@ -72,9 +72,28 @@ async function check(name, port) {
       await picture('start');
     });
 
-    await step('keys show letters, digits and shapes', async () => {
+    await step('moving the mouse without pressing leaves a trail', async () => {
       await browser.click('#play');
       await browser.until(PLAYING);
+      await sleep(300);
+      await browser.hover([
+        [200, 200],
+        [500, 200],
+      ]);
+      await sleep(100); // The last movement is drawn in the next frame.
+      const alphas = await browser.run(`
+        const canvas = document.querySelector('#stage');
+        const ratio = canvas.width / canvas.clientWidth;
+        return [300, 400, 500].map(
+          (x) => canvas.getContext('2d').getImageData(x * ratio, 200 * ratio, 1, 1).data[3]);`);
+      assert.ok(
+        alphas.every((alpha) => alpha > 0),
+        `no trail: ${alphas}`,
+      );
+      assert.equal(await browser.run(LAST), '');
+    });
+
+    await step('keys show letters, digits and shapes', async () => {
       for (const [key, expected] of [
         ['z', /^letter:Z:earth$/],
         ['ě', /^letter:Ě:europa$/],

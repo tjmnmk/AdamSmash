@@ -166,6 +166,20 @@ export class Browser {
     });
   }
 
+  /** Moves the mouse without pressing. @param {[number, number][]} points */
+  hover(points) {
+    return this.command('POST', '/actions', {
+      actions: [
+        {
+          type: 'pointer',
+          id: 'mouse',
+          parameters: { pointerType: 'mouse' },
+          actions: points.map(([x, y]) => ({ type: 'pointerMove', duration: 100, x, y })),
+        },
+      ],
+    });
+  }
+
   resize(width, height) {
     return this.command('POST', '/window/rect', { width, height });
   }

@@ -56,7 +56,7 @@ Each instance shows:
 | Digit key | Digit with that many stars below it, spoken aloud |
 | Any other key | Random shape and its spoken name |
 | Tap or click | Random letter picture, shape or digit at the touched position |
-| Finger or mouse drag | Colourful trail |
+| Finger drag, or mouse movement with or without a button pressed | Colourful trail |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
 - Holding a key down reacts again only once per second.

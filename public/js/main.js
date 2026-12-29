@@ -259,16 +259,26 @@ window.addEventListener('pointerdown', (event) => {
 });
 
 window.addEventListener('pointermove', (event) => {
-  const trail = trails.get(event.pointerId);
-  if (!playing || !trail) return;
+  if (!playing) return;
   const place = { x: event.clientX, y: event.clientY };
+  const trail = trails.get(event.pointerId);
+  if (!trail) {
+    // A mouse leaves a trail even when no button is pressed.
+    if (event.pointerType === 'mouse') {
+      trails.set(event.pointerId, { ...place, hue: Math.random() * 360 });
+    }
+    return;
+  }
   stage.drawTrail(trail, place, trail.hue);
   trails.set(event.pointerId, { ...place, hue: (trail.hue + 3) % 360 });
 });
 
-for (const type of /** @type {const} */ (['pointerup', 'pointercancel'])) {
-  window.addEventListener(type, (event) => trails.delete(event.pointerId));
-}
+window.addEventListener('pointerup', (event) => {
+  if (event.pointerType !== 'mouse') trails.delete(event.pointerId);
+});
+window.addEventListener('pointercancel', (event) => trails.delete(event.pointerId));
+// Otherwise a mouse that returns elsewhere would draw a line across the screen.
+document.documentElement.addEventListener('pointerleave', () => trails.clear());
 
 for (const type of ['contextmenu', 'dragstart', 'selectstart', 'gesturestart', 'touchmove']) {
   document.addEventListener(

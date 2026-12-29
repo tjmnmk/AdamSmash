@@ -4,11 +4,16 @@
  */
 
 /**
- * iPads pretend to be Macs, but no Mac has a touch screen.
+ * Some browsers can install the game, but only from their own menu.
  * @param {{ userAgent: string, maxTouchPoints: number }} browser
+ * @returns {string | null} which text explains it
  */
-export function isAppleMobile({ userAgent, maxTouchPoints }) {
-  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+export function installHelp({ userAgent, maxTouchPoints }) {
+  if (/iPhone|iPad|iPod/.test(userAgent)) return 'installHelpApple';
+  // iPads pretend to be Macs, but no Mac has a touch screen.
+  if (/Macintosh/.test(userAgent) && maxTouchPoints > 1) return 'installHelpApple';
+  if (/Android.*Firefox\//.test(userAgent)) return 'installHelpFirefox';
+  return null;
 }
 
 /** Is the game running from its icon instead of in a browser? */
@@ -20,8 +25,8 @@ function isInstalled() {
 }
 
 /**
- * Shows the button only where it can do something: it either installs the game or,
- * on iPhone and iPad, where websites may not do that, opens the instructions.
+ * Shows the button only where it can do something: it either installs the game or
+ * opens the instructions. Call it before the texts are filled in.
  * @param {HTMLButtonElement} button
  * @param {HTMLElement} instructions
  */
@@ -49,5 +54,9 @@ export function setUpInstall(button, instructions) {
     offer = null;
   });
 
-  if (isAppleMobile(navigator) && !isInstalled()) button.hidden = false;
+  const help = installHelp(navigator);
+  if (help && !isInstalled()) {
+    instructions.dataset.i18n = help;
+    button.hidden = false;
+  }
 }

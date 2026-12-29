@@ -1,5 +1,6 @@
 import { CONTACT_EMAIL } from './config.js';
 import { GuestCounter } from './guests.js';
+import { HeldKeys } from './held-keys.js';
 import { mailLink, readInstances } from './instances.js';
 import { Background, PHOTOS } from './photos.js';
 import { Sound, letterClip } from './sound.js';
@@ -9,7 +10,8 @@ import { PICTURES, SHAPES, keyInput, pick, randomInput } from './words.js';
 /** @typedef {import('./words.js').Lang} Lang */
 /** @typedef {import('./words.js').Input} Input */
 
-const EXIT_HOLD = 3000;
+/** Keep in step with the transition of #exit in style.css. */
+const EXIT_HOLD = 2000;
 
 /**
  * @template {Element} T
@@ -32,6 +34,7 @@ const canvas = find('#stage', HTMLCanvasElement);
 const stage = new Stage(canvas);
 const sound = new Sound();
 const guests = new GuestCounter();
+const heldKeys = new HeldKeys();
 const background = new Background(
   [...document.querySelectorAll('img')].filter((image) => image.classList.contains('photo')),
   find('#photo-name', HTMLElement),
@@ -234,12 +237,14 @@ const isExit = (target) => target instanceof Node && exitButton.contains(target)
 window.addEventListener('keydown', (event) => {
   if (!playing) return;
   event.preventDefault();
-  if (event.repeat) return;
+  const press = heldKeys.down(event.code, event.repeat, performance.now());
+  if (!press) return;
   react(keyInput(event.key, lang));
-  maybeGuest(event.key);
+  if (press === 'press') maybeGuest(event.key);
 });
 
 window.addEventListener('keyup', (event) => {
+  heldKeys.up(event.code, performance.now());
   // Alt alone would open the browser menu.
   if (playing) event.preventDefault();
 });

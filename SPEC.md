@@ -59,7 +59,7 @@ Each instance shows:
 | Finger or mouse drag | Colourful trail |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
-- Holding a key down counts as a single press.
+- Holding a key down reacts again only once per second.
 - Multiple simultaneous touches are supported.
 - Objects disappear after 5 seconds, and at most 8 are on screen. An object that a new one would cover fades out early.
 - A new voice clip interrupts the previous one, so sounds do not pile up.
@@ -135,7 +135,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - The background stays darker and calmer than the objects, so letters and shapes are easy to see.
 
 ### Exiting
-- A parent exits the game by holding a corner button for 3 seconds.
+- A parent exits the game by holding a clearly visible corner button for 2 seconds.
 - Holding Esc always exits fullscreen; the browser does not allow this to be changed.
 
 ## 3. Languages

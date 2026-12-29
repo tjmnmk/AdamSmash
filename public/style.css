@@ -180,7 +180,7 @@ body.playing #caption {
   padding: 0.25rem;
   border: 0;
   background: none;
-  opacity: 0.45;
+  opacity: 0.85;
   touch-action: none;
 }
 
@@ -210,7 +210,7 @@ body.playing #caption {
 
 #exit.holding .progress {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 3s linear;
+  transition: stroke-dashoffset 2s linear;
 }
 
 body.playing {

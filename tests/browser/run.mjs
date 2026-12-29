@@ -128,9 +128,9 @@ async function check(name, port) {
         const box = document.querySelector('#exit').getBoundingClientRect();
         return [box.x + box.width / 2, box.y + box.height / 2];`);
       await browser.pointer([middle], { hold: 300 });
-      await sleep(3200);
+      await sleep(2200);
       assert.equal(await browser.run(PLAYING), true);
-      await browser.pointer([middle], { hold: 3300 });
+      await browser.pointer([middle], { hold: 2300 });
       assert.equal(await browser.run(PLAYING), false);
     });
 
@@ -157,7 +157,7 @@ async function check(name, port) {
         const middle = await browser.run(`
           const box = document.querySelector('#exit').getBoundingClientRect();
           return [box.x + box.width / 2, box.y + box.height / 2];`);
-        await browser.pointer([middle], { hold: 3300 });
+        await browser.pointer([middle], { hold: 2300 });
         assert.equal(await browser.run(PLAYING), false);
       }
     });

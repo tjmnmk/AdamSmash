@@ -9,6 +9,7 @@ Assets are sorted into subfolders by origin, so the folder name shows where a fi
 | `public/assets/backgrounds/esa-webb/` | ESA/Webb photographs | CC BY 4.0, see below |
 | `public/assets/pictures/adamsmash/` | Original drawings made for this project | Project [LICENSE](LICENSE) |
 | `public/assets/voice/` | Computer voice, Supertonic 3 | See below |
+| `docs/screenshot.jpg` | Screenshot of the game with the ESA/Webb photograph of the Carina Nebula | CC BY 4.0 for the photograph, see below |
 
 ## Backgrounds: ESA/Webb
 

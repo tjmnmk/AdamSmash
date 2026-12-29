@@ -212,7 +212,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - All languages use the same computer voice (see [ASSETS.md](ASSETS.md)). The setting says that it is one.
 - If a voice clip is missing, only the effect is played.
 - Background music: quiet MP3 files that repeat during play. The start screen offers those listed in `game.json`, and silence. The one marked `"default": true` plays until the parents choose; if none is marked, music is off at first.
-- The original music is in C major, because the notes for keys and taps are from the C pentatonic scale and so fit in with it. The default piece has no melody, so that it does not compete with the game.
+- The original music is in C major, because the notes for keys and taps are from the C pentatonic scale and so fit in with it. Two piano recordings, by Beethoven (A minor) and Mozart (C major), were chosen to fit too. The default piece has no melody, so that it does not compete with the game.
 - The music gets quieter with everything else at night and in the last minute of the timer, and stops when the game falls asleep, before the lullaby.
 - All sound pauses when the game is not on the screen, for example after switching to another app.
 - `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/`, in a folder for each language, and listed in `public/voices.json`.

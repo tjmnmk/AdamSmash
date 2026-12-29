@@ -248,6 +248,28 @@
       },
       "credit": "Johannes Brahms, arranged for AdamSmash",
       "license": "Beerware"
+    },
+    {
+      "file": "wikimedia/fur-elise.mp3",
+      "name": {
+        "cs": "Beethoven: Pro Elišku",
+        "en": "Beethoven: Für Elise",
+        "ru": "Бетховен: К Элизе"
+      },
+      "credit": "Ludwig van Beethoven, played by V Gao",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:FurElise.ogg"
+    },
+    {
+      "file": "wikimedia/mozart-k265.mp3",
+      "name": {
+        "cs": "Mozart: Variace KV 265",
+        "en": "Mozart: Variations K. 265",
+        "ru": "Моцарт: Вариации KV 265"
+      },
+      "credit": "Wolfgang Amadeus Mozart, played by Simone Renzi, shortened",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mozart_-_12_Variations_K._265_-_Simone_Renzi.mp3"
     }
   ],
 

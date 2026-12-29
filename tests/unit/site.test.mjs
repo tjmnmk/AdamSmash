@@ -21,7 +21,8 @@ test('all photographs and music are used and credited in ASSETS.md', () => {
     const url = new URL(`public/assets/${folder}/`, ROOT);
     const files = existsSync(url) ? readdirSync(url, { recursive: true }) : [];
     assert.deepEqual(
-      files.filter((file) => /\.\w+$/.test(file)).sort(),
+      // Only files with a name and a type, no folders and nothing hidden.
+      files.filter((file) => /\w\.\w+$/.test(file)).sort(),
       (entries ?? []).map((entry) => entry.file).sort(),
     );
   }

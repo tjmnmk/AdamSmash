@@ -405,7 +405,7 @@ const PARTS = {
 
     await step('game.json decides which music is offered and which is the default', async () => {
       await choose(twinkle);
-      const only = GAME.music.slice(2).map((piece) => ({ ...piece, default: true }));
+      const only = GAME.music.slice(2, 3).map((piece) => ({ ...piece, default: true }));
       replaced.set('game.json', JSON.stringify({ ...GAME, music: only }));
       await open(browser, url);
       assert.equal(await browser.run(chosen), only[0].file, 'the chosen music is gone');

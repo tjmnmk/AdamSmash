@@ -40,6 +40,11 @@ export class Words {
     return this.words[lang] ?? new Map();
   }
 
+  /** Letters that have at least one word. @param {Lang} lang */
+  lettersWithWords(lang) {
+    return [...this.letters(lang)].flatMap(([letter, words]) => (words.length > 0 ? [letter] : []));
+  }
+
   /**
    * On a keyboard with another alphabet, for example Latin while the game is in
    * Russian, every key stands for some letter of the language, always the same one.
@@ -47,9 +52,7 @@ export class Words {
    * @param {Lang} lang
    */
   sameAlphabet(letter, lang) {
-    const letters = [...this.letters(lang)].flatMap(([known, words]) =>
-      words.length > 0 ? [known] : [],
-    );
+    const letters = this.lettersWithWords(lang);
     if (letters.length === 0 || letters.some((known) => isLatin(known) === isLatin(letter))) {
       return letter;
     }
@@ -94,7 +97,7 @@ export class Words {
    */
   random(lang, random = Math.random) {
     const roll = random();
-    const letters = [...this.letters(lang).keys()];
+    const letters = this.lettersWithWords(lang);
     if (roll < 0.6 && letters.length > 0) return this.letter(pick(letters, random), lang);
     if (roll < 0.8) return { type: 'shape' };
     return { type: 'digit', digit: Math.floor(random() * 10) };

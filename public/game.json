@@ -53,15 +53,18 @@
   "words": {
     "cs": {
       "A": { "astronaut": "Astronaut", "budgie": "Andulka" },
+      "Á": {},
       "B": { "balloon": "Balón" },
       "C": { "lemon": "Citron" },
       "Č": { "stork": "Čáp" },
       "D": { "satellite": "Družice", "chess-queen": "Dáma" },
       "E": { "europa": "Europa" },
+      "Ě": {},
       "F": { "camera": "Fotoaparát" },
       "G": { "galaxy": "Galaxie" },
       "H": { "star": "Hvězda" },
       "I": { "igloo": "Iglú" },
+      "Í": {},
       "J": { "jupiter": "Jupiter" },
       "K": {
         "comet": "Kometa",
@@ -86,6 +89,7 @@
       "W": {},
       "X": { "xylophone": "Xylofon" },
       "Y": { "yeti": "Yetti" },
+      "Ý": {},
       "Z": { "earth": "Země" },
       "Ž": { "frog": "Žába" }
     },

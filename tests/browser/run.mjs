@@ -130,7 +130,8 @@ const PARTS = {
     await step('keys show letters, digits and shapes', async () => {
       for (const [key, expected] of [
         ['z', /^letter:Z:earth$/],
-        ['ě', /^letter:Ě:europa$/],
+        ['é', /^letter:É:europa$/],
+        ['ě', /^letter:Ě:planet$/],
         ['q', /^letter:Q:planet$/],
         ['7', /^digit:7$/],
         ['\uE007', /^shape:/],

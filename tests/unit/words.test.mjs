@@ -60,6 +60,11 @@ test('taps show letters, shapes and digits', () => {
   );
 });
 
+test('taps show only letters with words', () => {
+  const shown = [0, 0.2, 0.4, 0.59].map((roll) => words.random('cs', () => roll).letter);
+  assert.deepEqual(new Set(shown), new Set(['E', 'Z']));
+});
+
 test('taps work even without any words', () => {
   const empty = new Words(readGameData({}).data.words);
   assert.equal(empty.random('cs', () => 0).type, 'shape');

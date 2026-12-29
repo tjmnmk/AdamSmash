@@ -9,7 +9,7 @@ const FAKE_RELEASE = 30;
 /** Slows down the automatic repeating of held keys. */
 export class HeldKeys {
   constructor() {
-    /** @type {Map<string, { reactedAt: number, releasedAt: number }>} */
+    /** releasedAt is Infinity while the key is down. @type {Map<string, { reactedAt: number, releasedAt: number }>} */
     this.keys = new Map();
   }
 
@@ -21,9 +21,13 @@ export class HeldKeys {
    */
   down(code, repeat, now) {
     const key = this.keys.get(code);
+    // Not every browser marks repeats, so a key is held until its release is reported.
     const held = key !== undefined && (repeat || now - key.releasedAt < FAKE_RELEASE);
-    if (held && now - key.reactedAt < REPEAT_EVERY) return null;
-    this.keys.set(code, { reactedAt: now, releasedAt: -Infinity });
+    if (held && now - key.reactedAt < REPEAT_EVERY) {
+      key.releasedAt = Infinity;
+      return null;
+    }
+    this.keys.set(code, { reactedAt: now, releasedAt: Infinity });
     return held ? 'repeat' : 'press';
   }
 

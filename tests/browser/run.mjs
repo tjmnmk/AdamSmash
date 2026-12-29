@@ -137,6 +137,39 @@ const PARTS = {
       await picture('keys');
     });
 
+    await step('a held key reacts four times per second, however it is reported', async () => {
+      // Two seconds of a held key: marked as repeats, unmarked, and as quick releases.
+      for (const [repeat, release] of [
+        [true, false],
+        [false, false],
+        [false, true],
+      ]) {
+        await browser.run(`
+          const stage = document.querySelector('#stage');
+          const send = (type, repeat) => window.dispatchEvent(new KeyboardEvent(type,
+            { key: 'z', code: 'KeyZ', repeat, bubbles: true, cancelable: true }));
+          window.reactions = 0;
+          window.finished = false;
+          const observer = new MutationObserver((list) => { window.reactions += list.length; });
+          observer.observe(stage, { attributeFilter: ['data-last'] });
+          send('keydown', false);
+          const end = performance.now() + 2000;
+          const timer = setInterval(() => {
+            if (${release}) send('keyup', false);
+            if (performance.now() < end) { send('keydown', ${repeat}); return; }
+            send('keyup', false);
+            clearInterval(timer);
+            setTimeout(() => { observer.disconnect(); window.finished = true; }, 50);
+          }, 30);`);
+        await browser.until('return window.finished');
+        const reactions = await browser.run('return window.reactions');
+        assert.ok(
+          reactions >= 5 && reactions <= 9,
+          `${reactions} reactions, repeat: ${repeat}, release: ${release}`,
+        );
+      }
+    });
+
     await step('something is drawn', async () => {
       const share = await browser.run(`
         const canvas = document.querySelector('#stage');

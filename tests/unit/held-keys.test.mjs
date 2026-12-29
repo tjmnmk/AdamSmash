@@ -24,6 +24,18 @@ test('repeats reported as quick releases are slowed down too', () => {
   assert.equal(reactions, 8);
 });
 
+test('repeats that are not marked at all are slowed down too', () => {
+  const keys = new HeldKeys();
+  assert.equal(keys.down('KeyA', false, 0), 'press');
+  let reactions = 0;
+  for (let now = 500; now < 2500; now += 25) {
+    if (keys.down('KeyA', false, now)) reactions += 1;
+  }
+  assert.equal(reactions, 8);
+  keys.up('KeyA', 2500);
+  assert.equal(keys.down('KeyA', false, 2600), 'press');
+});
+
 test('fast separate presses all react', () => {
   const keys = new HeldKeys();
   for (let now = 0; now < 1000; now += 100) {

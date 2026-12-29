@@ -26,7 +26,7 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 ### Start screen
 - A **Play** button that enables sound and enters fullscreen where the device supports it.
 - An **Install as an app** button, shown only where it can help. In Chrome, Edge and other Chromium browsers it opens the browser's installation dialog. On iPhone and iPad and in Firefox, where websites cannot do that, a small window with an OK button explains how to install the game, or which browser to use instead. It is hidden in the installed game.
-- Settings: language, volume, voice, night mode and timer. They are remembered on the device.
+- Settings: language, volume, voice, background music, night mode and timer. They are remembered on the device.
 - An **Other instances** box (see below).
 - A link to the source code on GitHub at the very bottom.
 
@@ -187,7 +187,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Space is the primary background: real space photographs with twinkling stars drawn over them on the canvas.
 - The photographs change with a slow cross-fade, every 60 seconds by default. The change does not depend on input.
 - At the start of the game and after each change, a caption at the bottom of the screen says what the photograph shows, in the current language (for example "Mlhovina Carina" / "Carina Nebula"), with its full credit line in small, legible type. Both fade together after about 8 seconds, so that the credit does not seem to be about the whole game.
-- The credit line begins with "Background photo". On the start screen the name and the credit stay visible all the time, and all credits are listed with links in a collapsed box called "Credits and sources", together with the origin of the voice.
+- The credit line begins with "Background photo". On the start screen the name and the credit stay visible all the time, and all credits are listed with links in a collapsed box called "Credits and sources", together with the music and the origin of the voice.
 - Photographs are cropped to fit the screen and darkened slightly.
 - The stars drift slowly in layers (parallax). With reduced motion enabled, they stay still.
 - Planets appear among the random objects, alongside the basic shapes.
@@ -211,6 +211,10 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - A held key says its word only once.
 - All languages use the same computer voice (see [ASSETS.md](ASSETS.md)). The setting says that it is one.
 - If a voice clip is missing, only the effect is played.
+- Background music: quiet MP3 files that repeat during play. The start screen offers those listed in `game.json`, and silence. The one marked `"default": true` plays until the parents choose; if none is marked, music is off at first.
+- The original music is in C major, because the notes for keys and taps are from the C pentatonic scale and so fit in with it. The default piece has no melody, so that it does not compete with the game.
+- The music gets quieter with everything else at night and in the last minute of the timer, and stops when the game falls asleep, before the lullaby.
+- All sound pauses when the game is not on the screen, for example after switching to another app.
 - `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/`, in a folder for each language, and listed in `public/voices.json`.
 
 ## 5. Child safety
@@ -245,10 +249,10 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - On every push to `main`, once all checks pass: deployment to GitHub Pages, with a freshly generated file list in `sw.js`.
 - The tools come from the Alpine Linux repository in a container, not from the npm registry, and only actions made by GitHub are used. A stable Alpine release is used, so the tools do not change unexpectedly.
 - Forks can use the same workflow to publish their own version. The browser tests expect the original words, so they run only in the original repository.
-- Project-specific checks: every letter (including the Czech accented and the Russian ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one (only in the original repository, so that forks can add silent words); every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
+- Project-specific checks: every letter (including the Czech accented and the Russian ones), digit and other key has a picture; once a language has its first recording, every word, digit and shape must have one (only in the original repository, so that forks can add silent words); every downloaded photograph or piece of music is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
-**One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
+**One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests, music and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
 
 ## 7. Supported browsers
 Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS. Fullscreen may be unavailable on iPhone, and the game must work without it.
@@ -262,7 +266,7 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 - [ ] After the first complete load, the game starts and plays without an internet connection.
 - [ ] The screen stays on during play and may turn off once the timer runs out.
 - [ ] Adding a language needs only its words and shapes in `game.json`.
-- [ ] Changing a word, picture or photograph needs only `game.json` and the new files.
+- [ ] Changing a word, picture, photograph or music needs only `game.json` and the new files.
 - [ ] Random key mashing does not exit the game, except for the limitations listed in sections 2 and 5.
 
 ## 9. Licensing and assets

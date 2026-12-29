@@ -9,6 +9,8 @@
   "language": "Language",
   "volume": "Volume",
   "voice": "Say the names of the pictures aloud (computer voice)",
+  "music": "Background music",
+  "musicOff": "Off",
   "night": "Night mode (darker, quieter, slower)",
   "timer": "Timer",
   "timerOff": "Off",

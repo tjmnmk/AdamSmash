@@ -33,6 +33,7 @@ To try it on your computer, run `python3 -m http.server --directory public 8000`
 | `emptyLetterPicture` | Picture for letters without any word |
 | `sleepPicture` | Picture shown when the timer runs out |
 | `voiceCredit` | Who made the recordings of the voice, shown among the credits: `credit`, `license` and `source` |
+| `music` | Background music, see below |
 | `photos` | Background photographs, see below |
 
 For example, this makes the letter K show a cat or a cow:
@@ -115,19 +116,44 @@ The names are spoken aloud by a computer voice. Each recording belongs to a pict
 
 `node tools/voices.mjs` lists the recordings that are missing. [VOICE.md](VOICE.md) explains how to make new ones with the same computer voice.
 
-## 7. Licenses
+## 7. Music
 
-- Use only pictures and photographs that you are allowed to publish, and do not remove the credits of those you keep.
+Put MP3 files in a new folder in `public/assets/music/` and add each one to `music`:
+
+```json
+"music": [
+  {
+    "file": "mine/lullaby.mp3",
+    "name": { "cs": "Ukolébavka", "en": "Lullaby" },
+    "credit": "Jana Nováková",
+    "license": "CC BY 4.0",
+    "source": "https://example.org/lullaby",
+    "default": true
+  }
+]
+```
+
+- The music with `"default": true` plays until the parents choose something else on the start screen. If none has it, music is off at first.
+- `"music": []` removes the music and its setting. Delete the files too.
+- `source` can be left out for your own music.
+- Choose something quiet and calm. It plays more quietly than the voice, again and again from the beginning. A minute or two is enough, because every visitor downloads all of it for offline play.
+- The notes played for keys and taps fit best with music in C major or A minor.
+
+[tools/music.py](tools/music.py) made the original music. It needs Python with numpy, and ffmpeg.
+
+## 8. Licenses
+
+- Use only pictures, photographs and music that you are allowed to publish, and do not remove the credits of those you keep.
 - Write down where each downloaded file comes from in [ASSETS.md](ASSETS.md).
 - Think twice before publishing photographs of children: anyone can open the website.
 
-## 8. Before you publish
+## 9. Before you publish
 
 1. The name and the icon on the home screen are in `public/manifest.webmanifest` and `public/icons/`.
 2. Only on your own web server: run `node tools/update-sw.mjs` after **every** change in `public/` (it needs [Node.js](https://nodejs.org)). It updates the list of files for offline play. Without it, people who have already visited the game keep the old version. GitHub does this for you.
-3. To check your changes on your computer, `node --test tests/unit/*.test.mjs` checks that every picture exists, every word starts with its letter and every photograph is credited.
+3. To check your changes on your computer, `node --test tests/unit/*.test.mjs` checks that every picture exists, every word starts with its letter and all photographs and music are credited.
 
-## 9. Get listed
+## 10. Get listed
 
 To have your version listed in the original game under *Other instances*, [open an issue on GitHub](https://github.com/tjmnmk/AdamSmash/issues/new) with:
 

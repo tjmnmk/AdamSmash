@@ -9,6 +9,8 @@
   "language": "Jazyk",
   "volume": "Hlasitost",
   "voice": "Říkat názvy obrázků nahlas (počítačový hlas)",
+  "music": "Hudba na pozadí",
+  "musicOff": "Vypnutá",
   "night": "Noční režim (tmavší, tišší, pomalejší)",
   "timer": "Časovač",
   "timerOff": "Vypnutý",

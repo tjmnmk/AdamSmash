@@ -36,6 +36,7 @@ const exitButton = find('#exit', HTMLButtonElement);
 const timeLeft = find('#time-left', HTMLElement);
 const volumeInput = find('#volume', HTMLInputElement);
 const voiceInput = find('#voice', HTMLInputElement);
+const musicSelect = find('#music', HTMLSelectElement);
 const languages = find('#languages', HTMLFieldSetElement);
 const nightInput = find('#night', HTMLInputElement);
 const timerSelect = find('#timer', HTMLSelectElement);
@@ -110,6 +111,10 @@ function setLang(newLang) {
     const minutes = Number(option.value);
     option.textContent = minutes === 0 ? text('timerOff') : `${minutes} ${text('timerMinutes')}`;
   }
+  for (const [index, option] of [...musicSelect.options].entries()) {
+    const piece = game.music[index - 1];
+    option.textContent = piece ? localized(piece.name, lang) || piece.file : text('musicOff');
+  }
   // Without recordings the choice would do nothing.
   find('.voice', HTMLElement).hidden = !sound.clips[lang]?.size;
   background.setLang(lang, text('photoLabel'));
@@ -144,6 +149,24 @@ function renderLanguages() {
       return label;
     }),
   );
+}
+
+/** Offers the music from game.json, after the choice of silence. */
+function renderMusic() {
+  find('.music', HTMLElement).hidden = game.music.length === 0;
+  const choices = ['', ...game.music.map((piece) => piece.file)];
+  for (const file of choices) musicSelect.add(new Option('', file));
+  // The music chosen last time may have been removed from game.json.
+  const chosen = settings.get('music');
+  musicSelect.value = chosen !== null && choices.includes(chosen) ? chosen : game.defaultMusic;
+  const apply = () => {
+    sound.music = musicSelect.value && `assets/music/${musicSelect.value}`;
+  };
+  apply();
+  musicSelect.addEventListener('change', () => {
+    apply();
+    settings.set('music', musicSelect.value);
+  });
 }
 
 /** @param {string} url */
@@ -192,9 +215,12 @@ function renderInstances() {
 
 function renderCredits() {
   const credits = game.photos.map((photo) => ({ ...photo, label: localized(photo.name, lang) }));
+  const music = game.music
+    .filter((piece) => piece.credit)
+    .map((piece) => ({ ...piece, label: `${text('music')} – ${localized(piece.name, lang)}` }));
   const voice = game.voiceCredit ? [{ ...game.voiceCredit, label: text('voiceCredit') }] : [];
   find('#credits', HTMLElement).replaceChildren(
-    ...[...credits, ...voice].map((credit) => {
+    ...[...credits, ...music, ...voice].map((credit) => {
       const item = document.createElement('li');
       item.append(line(credit.label, photoCredit(credit, ', ')));
       if (credit.source) item.append(externalLink(credit.source));
@@ -425,6 +451,13 @@ for (const type of ['contextmenu', 'dragstart', 'selectstart', 'gesturestart', '
   );
 }
 
+// Without this, the music would go on after switching to another app or tab.
+document.addEventListener('visibilitychange', () => {
+  if (!playing) return;
+  if (document.hidden) sound.pause();
+  else sound.start();
+});
+
 // Asks before leaving, in case a shortcut such as Ctrl+W gets through.
 window.addEventListener('beforeunload', (event) => {
   if (playing) event.preventDefault();
@@ -544,6 +577,7 @@ async function main() {
 
   await loadTexts(game.languages.filter((code) => code !== 'en'));
   renderLanguages();
+  renderMusic();
   setLang(
     preferredLangs().find((code) => game.languages.includes(code)) ?? game.languages[0] ?? 'en',
   );

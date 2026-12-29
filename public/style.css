@@ -161,6 +161,7 @@ legend {
 }
 
 .voice,
+.music,
 .night,
 .timer {
   display: flex;

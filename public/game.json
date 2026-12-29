@@ -221,6 +221,36 @@
     "source": "https://huggingface.co/Supertone/supertonic-3"
   },
 
+  "music": [
+    {
+      "file": "adamsmash/among-the-stars.mp3",
+      "name": { "cs": "Mezi hvězdami", "en": "Among the Stars", "ru": "Среди звёзд" },
+      "credit": "Made for AdamSmash",
+      "license": "Beerware",
+      "default": true
+    },
+    {
+      "file": "adamsmash/twinkle.mp3",
+      "name": {
+        "cs": "Twinkle, Twinkle, Little Star",
+        "en": "Twinkle, Twinkle, Little Star",
+        "ru": "Twinkle, Twinkle, Little Star"
+      },
+      "credit": "French folk melody, arranged for AdamSmash",
+      "license": "Beerware"
+    },
+    {
+      "file": "adamsmash/brahms-lullaby.mp3",
+      "name": {
+        "cs": "Brahmsova ukolébavka",
+        "en": "Brahms' Lullaby",
+        "ru": "Колыбельная Брамса"
+      },
+      "credit": "Johannes Brahms, arranged for AdamSmash",
+      "license": "Beerware"
+    }
+  ],
+
   "photos": [
     {
       "file": "esa-webb/weic2205a.jpg",

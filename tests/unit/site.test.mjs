@@ -12,16 +12,22 @@ test('the offline file list is up to date', () => {
   assert.ok(currentServiceWorker() === expectedServiceWorker(), 'run: npm run update-sw');
 });
 
-test('every photograph is used and credited in ASSETS.md', () => {
-  const { photos } = readJson('public/game.json');
-  const files = readdirSync(new URL('public/assets/backgrounds/', ROOT), { recursive: true });
-  assert.deepEqual(
-    files.filter((file) => /\.\w+$/.test(file)).sort(),
-    photos.map((photo) => photo.file).sort(),
-  );
+test('all photographs and music are used and credited in ASSETS.md', () => {
+  const { photos, music } = readJson('public/game.json');
+  for (const [folder, entries] of [
+    ['backgrounds', photos],
+    ['music', music],
+  ]) {
+    const url = new URL(`public/assets/${folder}/`, ROOT);
+    const files = existsSync(url) ? readdirSync(url, { recursive: true }) : [];
+    assert.deepEqual(
+      files.filter((file) => /\.\w+$/.test(file)).sort(),
+      (entries ?? []).map((entry) => entry.file).sort(),
+    );
+  }
   const rows = read('ASSETS.md').split('\n');
-  // Photographs without a source are the author's own.
-  for (const { source, credit } of photos.filter((photo) => photo.source)) {
+  // Files without a source are the author's own.
+  for (const { source, credit } of [...photos, ...(music ?? [])].filter((entry) => entry.source)) {
     const row = rows.find((text) => text.includes(source));
     assert.ok(row, `${source} is not in ASSETS.md`);
     assert.ok(row.includes(`| ${credit} |`), `The credit of ${source} differs`);

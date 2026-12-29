@@ -15,6 +15,14 @@
  * @property {string} source
  */
 /**
+ * @typedef {object} Music
+ * @property {string} file path in assets/music/
+ * @property {Record<Lang, string>} name may miss some languages
+ * @property {string} credit
+ * @property {string} license
+ * @property {string} source
+ */
+/**
  * @typedef {object} GameData
  * @property {string} title
  * @property {string} sourceUrl where the source code is
@@ -29,6 +37,8 @@
  * @property {Record<Lang, Map<string, Word[]>>} words
  * @property {Record<Lang, Word[]>} shapes
  * @property {Credit | null} voiceCredit who made the recordings
+ * @property {Music[]} music what can be played in the background
+ * @property {string} defaultMusic the file played until parents choose, "" for silence
  * @property {Photo[]} photos
  */
 
@@ -38,6 +48,7 @@ export const LANG = /^[a-z]{2,3}$/;
 const REACTIONS = ['laugh', 'jump', 'spin', 'fly'];
 const PICTURE = /^([\w-]+\/)?[\w-]+(\.(svg|png|jpg|webp))?$/;
 const PHOTO = /^([\w-]+\/)*[\w-]+\.(jpg|jpeg|png|webp)$/;
+const MUSIC = /^([\w-]+\/)*[\w-]+\.mp3$/;
 const HTTPS = /^https:\/\/\S+$/;
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
@@ -125,32 +136,52 @@ export function readGameData(raw) {
     return [];
   };
 
-  const photos = list(source.photos, 'photos').flatMap((value, index) => {
-    const where = `photos, number ${index + 1}`;
-    const photo = object(value, where);
-    const file = text(photo, 'file', where);
-    const link = text(photo, 'source', where);
-    if (!PHOTO.test(file)) {
-      problems.push(`${where}: "${file}" is not a valid file name.`);
-      return [];
-    }
-    if (link && !HTTPS.test(link)) {
-      problems.push(`${where}: "source" must start with https://.`);
-      return [];
-    }
-    const names = object(photo.name, where);
-    return [
-      {
+  /**
+   * Files that have names and authors: photographs and music.
+   * @param {string} key
+   * @param {RegExp} valid what the name of the file looks like
+   */
+  const files = (key, valid) =>
+    list(source[key], key).flatMap((value, index) => {
+      const where = `${key}, number ${index + 1}`;
+      const entry = object(value, where);
+      const file = text(entry, 'file', where);
+      const link = text(entry, 'source', where);
+      if (!valid.test(file)) {
+        problems.push(`${where}: "${file}" is not a valid file name.`);
+        return [];
+      }
+      if (link && !HTTPS.test(link)) {
+        problems.push(`${where}: "source" must start with https://.`);
+        return [];
+      }
+      const names = object(entry.name, where);
+      const known = {
         file,
-        focus: text(photo, 'focus', where, '50% 50%'),
         name: Object.fromEntries(
           Object.keys(names).map((lang) => [lang, text(names, lang, where)]),
         ),
-        credit: text(photo, 'credit', where),
-        license: text(photo, 'license', where),
+        credit: text(entry, 'credit', where),
+        license: text(entry, 'license', where),
         source: link,
-      },
-    ];
+      };
+      return [{ entry, where, known }];
+    });
+
+  const photos = files('photos', PHOTO).map(({ entry, where, known }) => ({
+    ...known,
+    focus: text(entry, 'focus', where, '50% 50%'),
+  }));
+
+  let defaultMusic = '';
+  const music = files('music', MUSIC).map(({ entry, where, known }) => {
+    if (entry.default === true) {
+      if (defaultMusic) problems.push(`${where}: only one piece of music can be the default.`);
+      defaultMusic ||= known.file;
+    } else if (entry.default !== undefined && entry.default !== false) {
+      problems.push(`${where}: "default" must be true or false, without quotes.`);
+    }
+    return known;
   });
 
   /** @type {GameData['words']} */
@@ -209,6 +240,8 @@ export function readGameData(raw) {
     words: allWords,
     shapes,
     voiceCredit: voiceCredit.credit ? voiceCredit : null,
+    music,
+    defaultMusic,
     photos,
   };
   return { data, problems };

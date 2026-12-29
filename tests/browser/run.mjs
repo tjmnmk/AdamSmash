@@ -16,6 +16,7 @@ const TYPES = {
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript',
   '.json': 'application/json',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json',
@@ -100,11 +101,14 @@ const PARTS = {
       await picture('start');
     });
 
-    await step('the voice is credited next to the photographs', async () => {
+    await step('the music and the voice are credited next to the photographs', async () => {
       const credits = "[...document.querySelectorAll('#credits li')]";
+      const first = await browser.run(`return ${credits}[${GAME.photos.length}].textContent`);
+      assert.match(first, /^Hudba na pozadí – Mezi hvězdami: Made for AdamSmash, Beerware/);
       const last = await browser.run(`return ${credits}.at(-1).textContent`);
       assert.match(last, /^Hlas: Supertonic 3 by Supertone.*OpenRAIL-M.*https:/);
-      assert.equal(await browser.run(`return ${credits}.length`), GAME.photos.length + 1);
+      const count = GAME.photos.length + GAME.music.length + 1;
+      assert.equal(await browser.run(`return ${credits}.length`), count);
       await browser.run(`
         document.querySelector('#credits').parentElement.open = true;
         document.querySelector('#credits').scrollIntoView();`);
@@ -286,7 +290,7 @@ const PARTS = {
       window.wordsSaid = 0;
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function () {
-        window.wordsSaid += 1;
+        if (!this.loop) window.wordsSaid += 1; // Only music is repeated.
         start.call(this);
       };`;
 
@@ -319,6 +323,93 @@ const PARTS = {
       await browser.press('z');
       await sleep(1000);
       assert.equal(await browser.run('return window.wordsSaid'), 0);
+    });
+  },
+
+  async music({ browser, url, step, picture, replaced }) {
+    const chosen = "return document.querySelector('#music').value";
+    const choose = (file) =>
+      browser.run(`
+        const music = document.querySelector('#music');
+        music.value = '${file}';
+        music.dispatchEvent(new Event('change'));`);
+    /**
+     * Remembers the length of each piece that starts, and what the game asks of the sound.
+     * Without a sound card, as in CI, the browser would never report that it is playing.
+     */
+    const listen = `
+      window.pieces = [];
+      window.asked = '';
+      for (const name of ['resume', 'suspend', 'close']) {
+        const original = AudioContext.prototype[name];
+        AudioContext.prototype[name] = function () {
+          window.asked = name;
+          return original.call(this);
+        };
+      }
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function () {
+        if (this.loop) window.pieces.push(Math.round(this.buffer.duration));
+        start.call(this);
+      };`;
+    const pieces = "return window.pieces.join(' ')";
+    const asked = 'return window.asked';
+    const turn = (hidden) =>
+      browser.run(`
+        Object.defineProperty(document, 'hidden', { value: ${hidden}, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));`);
+    const [stars, twinkle] = GAME.music.map((piece) => piece.file);
+
+    await step('the default music plays, pauses in the background and ends', async () => {
+      await open(browser, url);
+      await browser.click(CZECH);
+      assert.equal(await browser.run(chosen), stars);
+      const names = "return [...document.querySelector('#music')].map((o) => o.textContent)";
+      assert.deepEqual((await browser.run(names)).slice(0, 2), ['Vypnutá', 'Mezi hvězdami']);
+      await browser.run("document.querySelector('.settings').scrollIntoView()");
+      await picture('music');
+      await browser.run(listen);
+      await browser.click('#play');
+      await browser.until("return window.pieces.join(' ') === '89'");
+      assert.equal(await browser.run(asked), 'resume');
+      await turn(true);
+      assert.equal(await browser.run(asked), 'suspend');
+      await turn(false);
+      assert.equal(await browser.run(asked), 'resume');
+      assert.equal(await browser.run(pieces), '89', 'it continues and does not start twice');
+      await holdExit(browser);
+      assert.equal(await browser.run(asked), 'close');
+      await turn(true);
+      await turn(false);
+      assert.equal(await browser.run(asked), 'close', 'silent on the start screen');
+    });
+
+    await step('other music can be chosen or switched off, which is remembered', async () => {
+      await choose(twinkle);
+      await browser.click('#play');
+      await browser.until("return window.pieces.join(' ') === '89 77'");
+      await holdExit(browser);
+      await choose('');
+      await open(browser, url);
+      assert.equal(await browser.run(chosen), '');
+      await browser.run(listen);
+      await browser.click('#play');
+      await sleep(1000);
+      assert.equal(await browser.run(pieces), '');
+    });
+
+    await step('game.json decides which music is offered and which is the default', async () => {
+      await choose(twinkle);
+      const only = GAME.music.slice(2).map((piece) => ({ ...piece, default: true }));
+      replaced.set('game.json', JSON.stringify({ ...GAME, music: only }));
+      await open(browser, url);
+      assert.equal(await browser.run(chosen), only[0].file, 'the chosen music is gone');
+      replaced.set('game.json', JSON.stringify({ ...GAME, music: undefined }));
+      await open(browser, url);
+      assert.equal(await browser.run("return document.querySelector('.music').hidden"), true);
+      await browser.click('#play');
+      await browser.press('z');
+      assert.match(await browser.run(LAST), /^letter:Z:/);
     });
   },
 

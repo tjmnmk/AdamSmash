@@ -30,6 +30,43 @@ test('every photograph exists and has a name and a credit', () => {
   }
 });
 
+test('all music has a name and one piece is the default', () => {
+  assert.ok(data.music.some((piece) => piece.file === data.defaultMusic));
+  for (const { file, name, credit, license } of data.music) {
+    const names = data.languages.map((lang) => localized(name, lang));
+    for (const value of [...names, credit, license]) {
+      assert.ok(value, `${file}: something is not filled in`);
+    }
+  }
+});
+
+test('music is off without a default, and mistakes in it are reported', () => {
+  const read = (...music) => {
+    const result = readGameData({ ...raw, music });
+    return { music: result.data.defaultMusic, problems: result.problems };
+  };
+  assert.deepEqual(read(), { music: '', problems: [] });
+  assert.deepEqual(read({ file: 'a.mp3' }, { file: 'b.mp3', default: false }), {
+    music: '',
+    problems: [],
+  });
+  assert.deepEqual(read({ file: 'a.mp3' }, { file: 'mine/b.mp3', default: true }), {
+    music: 'mine/b.mp3',
+    problems: [],
+  });
+  assert.deepEqual(read({ file: 'a.mp3', default: true }, { file: 'b.mp3', default: true }), {
+    music: 'a.mp3',
+    problems: ['music, number 2: only one piece of music can be the default.'],
+  });
+  assert.deepEqual(read({ file: 'a.mp3', default: 'true' }, { file: '../b.mp3', default: true }), {
+    music: '',
+    problems: [
+      'music, number 2: "../b.mp3" is not a valid file name.',
+      'music, number 1: "default" must be true or false, without quotes.',
+    ],
+  });
+});
+
 test('the voice is credited', () => {
   // The license of the recordings asks for it; people with own recordings change it.
   assert.ok(data.voiceCredit?.credit);

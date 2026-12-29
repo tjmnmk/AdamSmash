@@ -8,6 +8,9 @@ const MIN_GAP = 0.07;
 /** The loudest the game can be, whatever the volume setting says. */
 const LOUDEST = 0.5;
 
+/** Music stays well below the voice and the tones. */
+const MUSIC = 0.35;
+
 const LULLABY = [392, 329.63, 392, 329.63, 293.66, 329.63, 261.63];
 
 /**
@@ -41,11 +44,20 @@ export class Sound {
     this.speaking = false;
     /** Address of the recording to play after the current one. @type {string | null} */
     this.next = null;
+    /** Address of the music to play in the background, "" for none. */
+    this.music = '';
+    /** Only the last one is kept, because decoded music is large. */
+    this.track = { url: '', buffer: /** @type {AudioBuffer | null} */ (null) };
+    /** @type {GainNode | null} */
+    this.musicOutput = null;
     /** Changes when the game ends, so that nothing continues in the next one. */
     this.session = 0;
   }
 
-  /** Browsers allow sound only after a user action, so call this from one. */
+  /**
+   * Browsers allow sound only after a user action, so call this from one. Also continues
+   * after a pause.
+   */
   start() {
     if (!this.context) {
       if (!('AudioContext' in window)) return;
@@ -54,8 +66,15 @@ export class Sound {
       this.output = this.context.createGain();
       this.output.connect(limiter).connect(this.context.destination);
       this.setVolume(this.volume);
+      // Missing or broken music must not stop the game.
+      this.playMusic().catch(() => {});
     }
     this.context.resume().catch(() => {});
+  }
+
+  /** Nothing should be heard while the game is not on the screen. */
+  pause() {
+    this.context?.suspend().catch(() => {});
   }
 
   stop() {
@@ -68,7 +87,26 @@ export class Sound {
     this.context?.close().catch(() => {});
     this.context = null;
     this.output = null;
+    this.musicOutput = null;
     this.lastPop = -1;
+  }
+
+  /** Repeats the chosen music until the game ends or falls asleep. */
+  async playMusic() {
+    const { session, music: url } = this;
+    if (!url) return;
+    if (this.track.url !== url) {
+      const buffer = await this.decode(url);
+      if (buffer) this.track = { url, buffer };
+    }
+    if (session !== this.session || !this.context || !this.output) return;
+    const source = this.context.createBufferSource();
+    source.buffer = this.track.buffer;
+    source.loop = true;
+    this.musicOutput = this.context.createGain();
+    this.musicOutput.gain.value = MUSIC;
+    source.connect(this.musicOutput).connect(this.output);
+    source.start();
   }
 
   /** @param {number} volume 0 to 1 */
@@ -118,6 +156,8 @@ export class Sound {
 
   /** The answer to every key and tap. Quiet, because it plays again and again. */
   pop() {
+    // An iPhone may refuse to continue after a phone call until the next touch.
+    if (this.context && this.context.state !== 'running') this.context.resume().catch(() => {});
     if (!this.context || this.context.currentTime - this.lastPop < MIN_GAP) return;
     this.lastPop = this.context.currentTime;
     const note = pick(NOTES);
@@ -138,6 +178,9 @@ export class Sound {
   /** Says good night. Played while calm, which is an octave lower. */
   lullaby() {
     this.next = null;
+    if (this.context) {
+      this.musicOutput?.gain.setTargetAtTime(0, this.context.currentTime, 0.3);
+    }
     for (const [index, note] of LULLABY.entries()) {
       this.tone(note * 2, note * 2, 0.5 + index * 0.9, 1.1, 0.4);
     }
@@ -183,11 +226,17 @@ export class Sound {
   /** @param {string} url */
   async load(url) {
     const known = this.buffers.get(url);
-    if (known || !this.context) return known;
+    if (known) return known;
+    const buffer = await this.decode(url);
+    if (buffer) this.buffers.set(url, buffer);
+    return buffer;
+  }
+
+  /** @param {string} url @returns {Promise<AudioBuffer | null>} null when the game has ended */
+  async decode(url) {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
-    const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
-    this.buffers.set(url, buffer);
-    return buffer;
+    const data = await response.arrayBuffer();
+    return this.context ? this.context.decodeAudioData(data) : null;
   }
 }

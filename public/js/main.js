@@ -33,6 +33,7 @@ function find(selector, type) {
 const startScreen = find('#start', HTMLElement);
 const playButton = find('#play', HTMLButtonElement);
 const exitButton = find('#exit', HTMLButtonElement);
+const timeLeft = find('#time-left', HTMLElement);
 const volumeInput = find('#volume', HTMLInputElement);
 const voiceInput = find('#voice', HTMLInputElement);
 const languages = find('#languages', HTMLFieldSetElement);
@@ -220,9 +221,17 @@ function renderProblems(problems) {
 function applyMood() {
   const night = nightInput.checked;
   const elapsed = playing ? Date.now() - startedAt : 0;
-  const { tiredness, asleep: over } = bedtime(elapsed, Number(timerSelect.value));
+  const { tiredness, asleep: over, minutesLeft } = bedtime(elapsed, Number(timerSelect.value));
   const between = (/** @type {number} */ awake, /** @type {number} */ tired) =>
     awake + (tired - awake) * tiredness;
+
+  timeLeft.hidden = !playing || minutesLeft === 0;
+  // The browser knows how to shorten minutes in each language.
+  timeLeft.textContent = new Intl.NumberFormat(lang, {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'short',
+  }).format(minutesLeft);
 
   stage.calm = night || tiredness > 0;
   sound.calm = stage.calm;

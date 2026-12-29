@@ -253,6 +253,18 @@ body.playing #photo-credit:not(.visible) {
   touch-action: none;
 }
 
+#time-left {
+  position: fixed;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: calc(max(0.5rem, env(safe-area-inset-right)) + 3.75rem);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 3.5rem;
+  text-shadow: 0 1px 4px #000;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
 #exit svg {
   fill: none;
   stroke: #fff;
@@ -274,6 +286,7 @@ body.playing #photo-credit:not(.visible) {
 }
 
 body.playing.calm #exit,
+body.playing.calm #time-left,
 body.playing.calm #caption {
   opacity: 0.55;
 }

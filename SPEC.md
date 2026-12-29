@@ -83,6 +83,7 @@ Optional and off by default; the choices are 5, 10, 15, 20 and 30 minutes.
 - During the last minute the game gradually gets darker and quieter, and slows down as in night mode.
 - When the time is up, the pictures leave, a short lullaby plays once and a sleeping moon stays on the screen.
 - While the game sleeps, keys and taps only make a faint, silent glimmer, and the photographs do not change.
+- The remaining time is shown in small type next to the exit button, for the parents. It is in whole minutes, so that nothing keeps changing on the screen; the last minute is shown as 1. It is not shown when the timer is off or the game sleeps.
 - The next game starts awake, with the full time again.
 
 ### Screen

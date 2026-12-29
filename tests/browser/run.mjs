@@ -47,6 +47,8 @@ const GAME = JSON.parse(readFileSync(new URL('game.json', PUBLIC), 'utf8'));
 const READY = "return document.querySelector('#play')?.disabled === false";
 const LAST = "return document.querySelector('#stage').dataset.last ?? ''";
 const PLAYING = "return document.body.classList.contains('playing')";
+/** What the parents see of the timer, nothing when it is hidden. */
+const TIME_LEFT = "return document.querySelector('#time-left:not([hidden])')?.textContent ?? ''";
 /** The language at the start depends on the computer, so tests that need one choose it. */
 const CZECH = 'input[name="lang"][value="cs"]';
 
@@ -323,6 +325,11 @@ const PARTS = {
   async timer({ browser, url, step, picture }) {
     await step('the timer is off at first and then puts the game to sleep', async () => {
       const locks = "return (window.lockCalls ?? []).join(' ')";
+      const passMinutes = (minutes) =>
+        browser.run(`
+          const now = window.Date.now;
+          window.Date.now = () => now() + ${minutes} * 60 * 1000;`);
+      assert.equal(await browser.run(TIME_LEFT), '');
       await open(browser, url);
       await browser.click(CZECH);
       assert.equal(await browser.run("return document.querySelector('#timer').value"), '0');
@@ -337,12 +344,17 @@ const PARTS = {
         timer.value = '5';
         timer.dispatchEvent(new Event('change'));`);
       await browser.click('#play');
+      assert.match(await browser.run(TIME_LEFT), /^5\smin/);
       await browser.press('z');
       if (canLock) assert.equal(await browser.run(locks), 'on');
-      await browser.run(`
-        const now = window.Date.now;
-        window.Date.now = () => now() + 5 * 60 * 1000;`);
+      await passMinutes(3);
+      await browser.until(
+        "return document.querySelector('#time-left').textContent.startsWith('2')",
+      );
+      await picture('time-left');
+      await passMinutes(2);
       await browser.until("return document.querySelector('#stage').dataset.last === 'asleep'");
+      assert.equal(await browser.run(TIME_LEFT), '');
       if (canLock) assert.equal(await browser.run(locks), 'on off');
       await browser.press('z');
       await browser.pointer([[200, 200]]);
@@ -358,6 +370,7 @@ const PARTS = {
       await browser.click('#play');
       await browser.press('z');
       assert.equal(await browser.run(LAST), 'letter:Z:earth');
+      assert.match(await browser.run(TIME_LEFT), /^5\smin/);
     });
   },
 

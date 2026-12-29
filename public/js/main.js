@@ -318,7 +318,7 @@ function stopGame() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 
-/** @type {Map<number, { x: number, y: number, hue: number }>} */
+/** The last place of each finger or mouse. @type {Map<number, { x: number, y: number }>} */
 const trails = new Map();
 
 /** @param {EventTarget | null} target */
@@ -351,7 +351,7 @@ window.addEventListener('pointerdown', (event) => {
     stage.glimmer(place);
     return;
   }
-  trails.set(event.pointerId, { ...place, hue: Math.random() * 360 });
+  trails.set(event.pointerId, place);
   if (!tapPicture(place)) react(words.random(lang), place);
   maybeGuest();
 });
@@ -359,16 +359,11 @@ window.addEventListener('pointerdown', (event) => {
 window.addEventListener('pointermove', (event) => {
   if (!playing || asleep) return;
   const place = { x: event.clientX, y: event.clientY };
-  const trail = trails.get(event.pointerId);
-  if (!trail) {
-    // A mouse leaves a trail even when no button is pressed.
-    if (event.pointerType === 'mouse') {
-      trails.set(event.pointerId, { ...place, hue: Math.random() * 360 });
-    }
-    return;
-  }
-  stage.drawTrail(trail, place, trail.hue);
-  trails.set(event.pointerId, { ...place, hue: (trail.hue + 3) % 360 });
+  const last = trails.get(event.pointerId);
+  // A mouse leaves a trail even when no button is pressed.
+  if (!last && event.pointerType !== 'mouse') return;
+  if (last) stage.drawTrail(last, place);
+  trails.set(event.pointerId, place);
 });
 
 window.addEventListener('pointerup', (event) => {

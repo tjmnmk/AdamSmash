@@ -71,7 +71,7 @@ const COLOURS = ['#ffe14d', '#ff8fab', '#7bdc4f', '#6cc9ff', '#ffb04d', '#d0a5ff
  * @property {number} endsAt
  */
 /** @typedef {{ x: number, y: number, depth: number, phase: number, speed: number }} Star */
-/** @typedef {{ x: number, y: number, hue: number, bornAt: number, life: number }} TrailDot */
+/** @typedef {{ x: number, y: number, bornAt: number, life: number }} TrailDot */
 /**
  * @typedef {object} Spark
  * @property {number} x
@@ -120,7 +120,25 @@ function pose(type, t) {
   return { ...still, turn: 0.09 * wiggle, wide: 1 + 0.07 * wiggle, tall: 1 - 0.07 * wiggle };
 }
 
-/** Draws everything that moves. Knows nothing about keys, languages or sounds. */
+/** A soft light, white in the middle and golden around. The trail is made of these. */
+function makeGlow() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gradient.addColorStop(0, 'rgb(255 255 255 / 1)');
+    gradient.addColorStop(0.2, 'rgb(255 250 225 / 0.8)');
+    gradient.addColorStop(0.45, 'rgb(255 210 90 / 0.25)');
+    gradient.addColorStop(1, 'rgb(255 190 60 / 0)');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 64, 64);
+  }
+  return canvas;
+}
+
+/** Draws everything that moves.Knows nothing about keys, languages or sounds. */
 export class Stage {
   /** @param {HTMLCanvasElement} canvas */
   constructor(canvas) {
@@ -149,6 +167,7 @@ export class Stage {
     this.items = [];
     /** @type {TrailDot[]} */
     this.trail = [];
+    this.glow = makeGlow();
     /** @type {Spark[]} */
     this.sparks = [];
     /** @type {Flight | null} */
@@ -337,14 +356,13 @@ export class Stage {
   }
 
   /**
-   * Adds a piece of the colourful trail.
+   * Adds a piece of the trail, which looks like the tail of a comet.
    * @param {{ x: number, y: number }} from
    * @param {{ x: number, y: number }} to
-   * @param {number} hue
    */
-  drawTrail(from, to, hue) {
+  drawTrail(from, to) {
     const distance = Math.hypot(to.x - from.x, to.y - from.y);
-    const steps = clamp(Math.ceil(distance / (this.unit * 0.015)), 1, 40);
+    const steps = clamp(Math.ceil(distance / (this.unit * 0.01)), 1, 60);
     const bornAt = performance.now();
     const life = (this.calm ? CALM : LIVELY).trail;
     for (let i = 1; i <= steps; i += 1) {
@@ -352,7 +370,6 @@ export class Stage {
       this.trail.push({
         x: from.x + (to.x - from.x) * t,
         y: from.y + (to.y - from.y) * t,
-        hue,
         bornAt,
         life,
       });
@@ -448,9 +465,11 @@ export class Stage {
     this.trail = this.trail.filter((dot) => now - dot.bornAt < dot.life);
     for (const dot of this.trail) {
       const left = clamp(1 - (now - dot.bornAt) / dot.life, 0, 1);
-      context.fillStyle = `hsl(${dot.hue} 95% 70% / ${left * 0.8})`;
-      this.disc(dot.x, dot.y, this.unit * 0.03 * left);
+      const size = this.unit * 0.08 * (0.3 + 0.7 * left);
+      context.globalAlpha = left * 0.5;
+      context.drawImage(this.glow, dot.x - size / 2, dot.y - size / 2, size, size);
     }
+    context.globalAlpha = 1;
 
     this.drawSleeper(now);
 

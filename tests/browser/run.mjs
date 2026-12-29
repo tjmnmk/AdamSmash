@@ -100,6 +100,13 @@ const PARTS = {
         `no trail: ${alphas}`,
       );
       assert.equal(await browser.run(LAST), '');
+      await browser.hover([
+        [200, 500],
+        [450, 350],
+        [700, 450],
+        [950, 250],
+      ]);
+      await picture('trail');
     });
 
     await step('keys show letters, digits and shapes', async () => {

@@ -57,7 +57,7 @@ Each instance shows:
 | Any other key | Random shape and its spoken name |
 | Tap or click on an empty place | Random letter picture, shape or digit at the touched position |
 | Tap or click on a picture | The picture reacts (see *Reactions to a tap*) |
-| Finger drag, or mouse movement with or without a button pressed | Colourful trail |
+| Finger drag, or mouse movement with or without a button pressed | White and golden trail, like the tail of a comet |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
 - Holding a key down reacts again at most four times per second.

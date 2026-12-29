@@ -579,6 +579,12 @@ async function main() {
   // First, because the browser may offer the installation at any moment.
   setUpInstall(find('#install', HTMLButtonElement), find('#install-help', HTMLDialogElement));
 
+  // Only a computer has shortcuts to get caught, and Chrome and Edge catch the most of them.
+  // They hide this ability from pages without HTTPS, where the tip would make no sense.
+  const computer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  find('#browser-tip', HTMLElement).hidden =
+    !computer || !isSecureContext || 'keyboard' in navigator;
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   stage.reducedMotion = motion.matches;
   motion.addEventListener('change', () => {

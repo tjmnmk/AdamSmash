@@ -79,6 +79,14 @@ const PARTS = {
       assert.equal(await browser.run('return document.documentElement.lang'), 'cs');
     });
 
+    await step('Chrome is recommended only in other browsers', async () => {
+      const [shown, chrome] = await browser.run(`
+        const tip = document.querySelector('#browser-tip');
+        return [!tip.hidden && tip.textContent !== '', navigator.userAgent.includes('Chrome')];`);
+      assert.equal(shown, !chrome);
+      await picture('browser-tip');
+    });
+
     await step('the source code and a new issue on GitHub are linked', async () => {
       await browser.click('#instances summary');
       const href = await browser.run("return document.querySelector('#instances-issue').href");

@@ -85,7 +85,7 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 | C | Citron | Comet |
 | Č | Čáp | – |
 | D | Družice, Dáma | Dog |
-| E | Evropa (moon of Jupiter) | Earth |
+| E | Europa (moon of Jupiter) | Earth |
 | F | Fotoaparát | Fish |
 | G | Galaxie | Galaxy |
 | H | Hvězda | Heart |

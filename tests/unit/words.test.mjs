@@ -51,7 +51,7 @@ test('letters use the current language', () => {
 test('an accented letter without a word uses its base letter but stays accented', () => {
   const input = keyInput('ě', 'cs');
   assert.equal(input.letter, 'Ě');
-  assert.equal(input.words[0].name, 'Evropa');
+  assert.equal(input.words[0].name, 'Europa');
   assert.equal(keyInput('š', 'en').words[0].name, 'Sun');
 });
 

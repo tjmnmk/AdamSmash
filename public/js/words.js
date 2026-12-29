@@ -21,7 +21,7 @@ export const WORDS = {
     C: [w('lemon', 'Citron')],
     Č: [w('stork', 'Čáp')],
     D: [w('satellite', 'Družice'), w('chess-queen', 'Dáma')],
-    E: [w('europa', 'Evropa')],
+    E: [w('europa', 'Europa')],
     F: [w('camera', 'Fotoaparát')],
     G: [w('galaxy', 'Galaxie')],
     H: [w('star', 'Hvězda')],

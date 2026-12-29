@@ -1,7 +1,8 @@
 # Checks every change. When a change on main passes, the game is published on GitHub Pages.
 #
-# The tools come from the Arch Linux repository, never from the npm registry,
-# and only actions made by GitHub itself are used.
+# The tools come from the Alpine Linux repository, never from the npm registry,
+# and only actions made by GitHub itself are used. Alpine 3.25 is supported until
+# November 2028. It has no ESLint, so that one runs only on the developer's computer.
 name: CI
 
 on:
@@ -22,18 +23,16 @@ jobs:
   code:
     name: Code and content
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: alpine:3.25
     timeout-minutes: 10
     steps:
       - name: Install tools
-        run: pacman -Syu --noconfirm --needed git nodejs typescript eslint prettier
+        run: apk add --no-cache git nodejs typescript prettier
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Types
         run: tsc -p .
-      - name: Lint
-        run: eslint public tests tools
       - name: Formatting
         run: prettier --check public tests tools ./*.js ./*.json
       # The published version always gets a fresh list, so an old one is not an error here.
@@ -48,7 +47,7 @@ jobs:
     if: github.repository == 'tjmnmk/AdamSmash'
     runs-on: ubuntu-latest
     container:
-      image: archlinux:latest
+      image: alpine:3.25
       # Browsers crash with the default 64 MB of shared memory.
       options: --shm-size=2g
     timeout-minutes: 15
@@ -57,12 +56,12 @@ jobs:
       matrix:
         include:
           - browser: chromium
-            packages: chromium
+            packages: chromium chromium-chromedriver
           - browser: firefox
             packages: firefox geckodriver
     steps:
       - name: Install the browser
-        run: pacman -Syu --noconfirm --needed git nodejs ttf-dejavu ${{ matrix.packages }}
+        run: apk add --no-cache git nodejs font-dejavu ${{ matrix.packages }}
       - uses: actions/checkout@v5
         with:
           persist-credentials: false

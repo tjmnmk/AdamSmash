@@ -34,6 +34,7 @@
   "issueTitle": "New instance",
   "issueBody": "I would like to add my AdamSmash instance.\n\nURL (https): \nThemes: \nNote (optional): \n",
   "photoLabel": "Background photo",
-  "creditsTitle": "Photo credits",
+  "creditsTitle": "Credits and sources",
+  "voiceCredit": "Voice",
   "sourceCode": "Source code on GitHub"
 }

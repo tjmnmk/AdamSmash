@@ -32,6 +32,7 @@ To try it on your computer, run `python3 -m http.server --directory public 8000`
 | `guests` | Hidden guests: the word to type, and the picture that flies across the screen. Only the letters `a` to `z`. `{}` turns them off. |
 | `emptyLetterPicture` | Picture for letters without any word |
 | `sleepPicture` | Picture shown when the timer runs out |
+| `voiceCredit` | Who made the recordings of the voice, shown among the credits: `credit`, `license` and `source` |
 | `photos` | Background photographs, see below |
 
 For example, this makes the letter K show a cat or a cow:
@@ -110,7 +111,7 @@ The names are spoken aloud by a computer voice. Each recording belongs to a pict
 - If you only **change the name** of a picture, the voice still says the old one. Replace the recording, or remove it as described below.
 - To add a recording, save it as an MP3 in the folder of the language, such as `public/assets/voice/en/`, and add its name without `.mp3` to the same language in [public/voices.json](public/voices.json). `cow` needs `word-cow.mp3`, `mine/cat.png` needs `word-mine-cat.mp3`, and the digit 5 needs `digit-5.mp3`.
 - To remove a recording, delete both the file and its line in `voices.json`.
-- If you record all the words yourself, remove "computer voice" from the text `voice` in all files in `public/i18n/`. Otherwise keep it, because the license of the original recordings requires it.
+- If you record all the words yourself, remove "computer voice" from the text `voice` in all files in `public/i18n/`, and change `voiceCredit` in `game.json`. Otherwise keep both, because the license of the original recordings requires it.
 
 `node tools/voices.mjs` lists the recordings that are missing.
 

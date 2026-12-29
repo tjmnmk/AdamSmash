@@ -6,7 +6,7 @@ import { localized } from './instances.js';
 const CHANGE_EVERY = 60_000;
 const CAPTION_VISIBLE = 8_000;
 
-/** @param {Photo} photo @param {string} separator */
+/** @param {Pick<Photo, 'credit' | 'license'>} photo @param {string} separator */
 export function photoCredit(photo, separator = ' · ') {
   return [photo.credit, photo.license].filter(Boolean).join(separator);
 }

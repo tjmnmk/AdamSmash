@@ -98,6 +98,18 @@ const PARTS = {
       await picture('start');
     });
 
+    await step('the voice is credited next to the photographs', async () => {
+      const credits = "[...document.querySelectorAll('#credits li')]";
+      const last = await browser.run(`return ${credits}.at(-1).textContent`);
+      assert.match(last, /^Hlas: Supertonic 3 by Supertone.*OpenRAIL-M.*https:/);
+      assert.equal(await browser.run(`return ${credits}.length`), GAME.photos.length + 1);
+      await browser.run(`
+        document.querySelector('#credits').parentElement.open = true;
+        document.querySelector('#credits').scrollIntoView();`);
+      await picture('credits');
+      await open(browser, url);
+    });
+
     await step('moving the mouse without pressing leaves a trail', async () => {
       await browser.click('#play');
       await browser.until(PLAYING);

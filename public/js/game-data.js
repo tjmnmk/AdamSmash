@@ -4,6 +4,7 @@
 /** @typedef {string} Lang code of a language, such as "cs" */
 /** @typedef {'laugh' | 'jump' | 'spin' | 'fly'} Reaction */
 /** @typedef {{ picture: string, name: string }} Word */
+/** @typedef {{ credit: string, license: string, source: string }} Credit */
 /**
  * @typedef {object} Photo
  * @property {string} file path in assets/backgrounds/
@@ -27,6 +28,7 @@
  * @property {Lang[]} languages those that have words, in the order of the file
  * @property {Record<Lang, Map<string, Word[]>>} words
  * @property {Record<Lang, Word[]>} shapes
+ * @property {Credit | null} voiceCredit who made the recordings
  * @property {Photo[]} photos
  */
 
@@ -177,11 +179,18 @@ export function readGameData(raw) {
   }
 
   /** @param {string} key */
-  const link = (key) => {
-    const url = text(source, key, 'game.json');
+  const link = (key, from = source, where = 'game.json') => {
+    const url = text(from, key, where);
     if (!url || HTTPS.test(url)) return url;
-    problems.push(`game.json: "${key}" must start with https://.`);
+    problems.push(`${where}: "${key}" must start with https://.`);
     return '';
+  };
+
+  const voice = object(source.voiceCredit, 'voiceCredit');
+  const voiceCredit = {
+    credit: text(voice, 'credit', 'voiceCredit'),
+    license: text(voice, 'license', 'voiceCredit'),
+    source: link('source', voice, 'voiceCredit'),
   };
 
   const data = {
@@ -199,6 +208,7 @@ export function readGameData(raw) {
     languages,
     words: allWords,
     shapes,
+    voiceCredit: voiceCredit.credit ? voiceCredit : null,
     photos,
   };
   return { data, problems };

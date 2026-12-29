@@ -30,6 +30,14 @@ test('every photograph exists and has a name and a credit', () => {
   }
 });
 
+test('the voice is credited', () => {
+  // The license of the recordings asks for it; people with own recordings change it.
+  assert.ok(data.voiceCredit?.credit);
+  assert.equal(readGameData({}).data.voiceCredit, null);
+  const { problems: found } = readGameData({ voiceCredit: { source: 'javascript:alert(1)' } });
+  assert.ok(found.some((problem) => problem.startsWith('voiceCredit: "source"')));
+});
+
 test('every word starts with its letter', () => {
   for (const lang of data.languages) {
     for (const [letter, words] of data.words[lang]) {

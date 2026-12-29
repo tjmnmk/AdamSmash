@@ -34,6 +34,7 @@
   "issueTitle": "Новая версия игры",
   "issueBody": "Хочу добавить свою версию игры AdamSmash.\n\nURL (https): \nТемы: \nПримечание (необязательно): \n",
   "photoLabel": "Фото на фоне",
-  "creditsTitle": "Авторы фотографий",
+  "creditsTitle": "Авторы и источники",
+  "voiceCredit": "Голос",
   "sourceCode": "Исходный код на GitHub"
 }

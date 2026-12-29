@@ -190,11 +190,13 @@ function renderInstances() {
 }
 
 function renderCredits() {
+  const credits = game.photos.map((photo) => ({ ...photo, label: localized(photo.name, lang) }));
+  const voice = game.voiceCredit ? [{ ...game.voiceCredit, label: text('voiceCredit') }] : [];
   find('#credits', HTMLElement).replaceChildren(
-    ...game.photos.map((photo) => {
+    ...[...credits, ...voice].map((credit) => {
       const item = document.createElement('li');
-      item.append(line(localized(photo.name, lang), photoCredit(photo, ', ')));
-      if (photo.source) item.append(externalLink(photo.source));
+      item.append(line(credit.label, photoCredit(credit, ', ')));
+      if (credit.source) item.append(externalLink(credit.source));
       return item;
     }),
   );

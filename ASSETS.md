@@ -25,6 +25,6 @@ License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), under the [E
 
 **The words are machine generated, not spoken by a person.** They were made on 2026-12-29 with the model [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) by Supertone and its preset voice M5 ("Daniel"), then trimmed, set to the same loudness and converted to MP3. A few Czech and Russian words were written differently for the voice, so that they sound right.
 
-The model is not part of the game. Its license is [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE): Supertone claims no rights to the recordings, but they must not be used in the ways listed in its Attachment A, and it must stay clear that they are machine generated. The game says so next to the voice setting.
+The model is not part of the game. Its license is [OpenRAIL-M](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE): Supertone claims no rights to the recordings, but they must not be used in the ways listed in its Attachment A, and it must stay clear that they are machine generated. The game says so next to the voice setting and among the credits.
 
 When adding an asset, confirm its license on the source page, record it here and note any modifications.

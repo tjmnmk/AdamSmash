@@ -209,6 +209,12 @@
     }
   },
 
+  "voiceCredit": {
+    "credit": "Supertonic 3 by Supertone, computer voice \"Daniel\"",
+    "license": "OpenRAIL-M",
+    "source": "https://huggingface.co/Supertone/supertonic-3"
+  },
+
   "photos": [
     {
       "file": "esa-webb/weic2205a.jpg",

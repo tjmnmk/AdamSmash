@@ -13,13 +13,14 @@ export function installHelp({ userAgent, maxTouchPoints }) {
   // iPads pretend to be Macs, but no Mac has a touch screen.
   if (/Macintosh/.test(userAgent) && maxTouchPoints > 1) return 'installHelpApple';
   if (/Android.*Firefox\//.test(userAgent)) return 'installHelpFirefox';
+  if (/Firefox\//.test(userAgent)) return 'installHelpFirefoxDesktop';
   return null;
 }
 
 /** Is the game running from its icon instead of in a browser? */
 function isInstalled() {
   return (
-    matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches ||
+    !matchMedia('(display-mode: browser)').matches ||
     ('standalone' in navigator && navigator.standalone === true)
   );
 }

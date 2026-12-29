@@ -11,7 +11,7 @@ test('browsers that install only from their menu get the right instructions', ()
     [MAC, 0, null],
     ['Mozilla/5.0 (Android 15; Mobile; rv:140.0) Firefox/140.0', 5, 'installHelpFirefox'],
     ['Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0 Mobile Safari/537.36', 5, null],
-    ['Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', 0, null],
+    ['Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Firefox/140.0', 0, 'installHelpFirefoxDesktop'],
     ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 10, null],
   ]) {
     assert.equal(installHelp({ userAgent, maxTouchPoints }), expected, userAgent);

@@ -3,6 +3,7 @@
   "play": "Play",
   "install": "Install as an app",
   "installHelpFirefox": "Firefox: open the browser menu (three dots) and choose to install the game or add it to the home screen. The game then starts from its icon like any other app.",
+  "installHelpFirefoxDesktop": "Firefox on a computer: on Windows, click the button in the address bar that adds the site to the taskbar. On Linux this feature is usually turned off, and on a Mac it is missing. There, install the game in Chrome, Chromium or Edge. You can still play here in Firefox as usual.",
   "installHelpApple": "iPhone and iPad: tap the Share button in the browser (a square with an arrow pointing up) and choose Add to Home Screen. The game then starts from its icon like any other app.",
   "language": "Language",
   "volume": "Volume",

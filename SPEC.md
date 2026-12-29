@@ -97,8 +97,8 @@ Pressing a letter makes a picture pop up whose name starts with that letter in t
 - When a letter has several words, one is picked at random.
 - Space is the main theme, joined by chess pieces and two parrots: a kakariki and a budgie. Letters without any of these use another animal or object. Everything floats in space.
 - Chess pieces are drawn as large, friendly figures. The parrots are recognisable by species: a green kakariki with a red forehead, and a green and yellow budgie with barred wings.
-- An accented letter without its own word uses the word of its base letter (`É` → `E`), but the typed letter is displayed.
-- Letters with no word (Czech `Q`, `W`, `Á`, `Ě`, `Í`, `Ý`, Russian `Ъ`, `Ы`, `Ь`) appear on a plain planet, and the voice says nothing. Taps never show them.
+- An accented letter that the language does not list, such as `Ä` in Czech, uses the word of its base letter (`Ä` → `A`), but the typed letter is displayed.
+- Letters with no word (Czech `Q`, `W` and the accented letters except `Č`, `Ř`, `Š`, `Ú`, `Ž`, Russian `Ъ`, `Ы`, `Ь`) appear on a plain planet, and the voice says nothing. Taps never show them.
 
 **Word list (proposal):**
 

@@ -9,7 +9,7 @@ Assets are sorted into subfolders by origin, so the folder name shows where a fi
 | `public/assets/backgrounds/esa-webb/` | ESA/Webb photographs | CC BY 4.0, see below |
 | `public/assets/pictures/adamsmash/` | Original drawings made for this project | Project [LICENSE](LICENSE) |
 | `public/assets/music/adamsmash/` | Music generated for this project by [tools/music.py](tools/music.py), see below | Project [LICENSE](LICENSE) |
-| `public/assets/music/wikimedia/` | Piano recordings from Wikimedia Commons | CC0 and CC BY 3.0, see below |
+| `public/assets/music/wikimedia/` | Recordings from Wikimedia Commons | CC0 and CC BY 3.0, see below |
 | `public/assets/voice/` | Computer voice, Supertonic 3 | See below |
 | `docs/screenshot.jpg` | Screenshot of the game with the ESA/Webb photograph of the Carina Nebula | CC BY 4.0 for the photograph, see below |
 
@@ -34,14 +34,15 @@ License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), under the [E
 | Twinkle, Twinkle, Little Star | French folk melody "Ah ! vous dirai-je, maman", 18th century, public domain |
 | Brahms' Lullaby | Johannes Brahms, Wiegenlied, Op. 49, No. 4, 1868, public domain |
 
-## Music: piano recordings from Wikimedia Commons
+## Music: recordings from Wikimedia Commons
 
-The compositions are in the public domain; the licenses below are those of the recordings. Both were changed for the game: trimmed, converted to mono MP3, the difference between quiet and loud places made a little smaller, and set to the same loudness as the other music.
+The compositions are in the public domain; the licenses below are those of the recordings. All were changed for the game: trimmed, converted to mono MP3, the difference between quiet and loud places made a little smaller, and set to the same loudness as the other music.
 
 | Asset | Credit | License | Source | Other modifications | Status |
 |---|---|---|---|---|---|
 | Für Elise, WoO 59 | Ludwig van Beethoven, played by V Gao | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://commons.wikimedia.org/wiki/File:FurElise.ogg | None | Downloaded 2026-12-29 |
 | Twelve Variations on "Ah vous dirai-je, Maman", K. 265 | Wolfgang Amadeus Mozart, played by Simone Renzi, shortened | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | https://commons.wikimedia.org/wiki/File:Mozart_-_12_Variations_K._265_-_Simone_Renzi.mp3 | Only the theme and the first two variations | Downloaded 2026-12-29; the same license is on [IMSLP](https://imslp.org/wiki/12_Variations_on_%22Ah,_vous_dirai-je_maman%22,_K.265/300e_(Mozart,_Wolfgang_Amadeus)) |
+| Vltava (The Moldau) from Má vlast | Bedřich Smetana, played by the Musopen Symphony Orchestra, shortened | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://commons.wikimedia.org/wiki/File:Smetana,_M%C3%A1_vlast_-_Vltava_-_The_Moldau.ogg | Only the first 2 minutes and 8 seconds, until the end of the main theme | Downloaded 2026-12-29 |
 
 ## Voice: Supertonic 3
 

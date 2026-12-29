@@ -274,6 +274,17 @@
       "credit": "Wolfgang Amadeus Mozart, played by Simone Renzi, shortened",
       "license": "CC BY 3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Mozart_-_12_Variations_K._265_-_Simone_Renzi.mp3"
+    },
+    {
+      "file": "wikimedia/smetana-vltava.mp3",
+      "name": {
+        "cs": "Smetana: Vltava",
+        "en": "Smetana: Vltava (The Moldau)",
+        "ru": "Сметана: Влтава"
+      },
+      "credit": "Bedřich Smetana, played by the Musopen Symphony Orchestra, shortened",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Smetana,_M%C3%A1_vlast_-_Vltava_-_The_Moldau.ogg"
     }
   ],
 

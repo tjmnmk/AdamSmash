@@ -61,7 +61,8 @@ jobs:
             packages: firefox geckodriver
     steps:
       - name: Install the browser
-        run: apk add --no-cache git nodejs font-dejavu ${{ matrix.packages }}
+        # Without icu-data-full, browsers in Alpine know the names of languages only in English.
+        run: apk add --no-cache git nodejs font-dejavu icu-data-full ${{ matrix.packages }}
       - uses: actions/checkout@v5
         with:
           persist-credentials: false

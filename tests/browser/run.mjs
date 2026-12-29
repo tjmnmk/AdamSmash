@@ -120,20 +120,24 @@ const PARTS = {
       await browser.click('#play');
       await browser.until(PLAYING);
       await sleep(300);
+      // The trail soon fades, so a slow computer may never show all of it at once.
+      await browser.run(`
+        const canvas = document.querySelector('#stage');
+        const ratio = canvas.width / canvas.clientWidth;
+        window.brightest = [0, 0, 0];
+        const look = () => {
+          window.brightest = [300, 400, 500].map((x, index) => {
+            const pixel = canvas.getContext('2d').getImageData(x * ratio, 200 * ratio, 1, 1);
+            return Math.max(window.brightest[index], pixel.data[3]);
+          });
+          if (window.brightest.some((alpha) => alpha < 100)) requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);`);
       await browser.hover([
         [200, 200],
         [500, 200],
       ]);
-      await sleep(100); // The last movement is drawn in the next frame.
-      const alphas = await browser.run(`
-        const canvas = document.querySelector('#stage');
-        const ratio = canvas.width / canvas.clientWidth;
-        return [300, 400, 500].map(
-          (x) => canvas.getContext('2d').getImageData(x * ratio, 200 * ratio, 1, 1).data[3]);`);
-      assert.ok(
-        alphas.every((alpha) => alpha > 0),
-        `no trail: ${alphas}`,
-      );
+      await browser.until('return window.brightest.every((alpha) => alpha >= 100)', 'no trail');
       assert.equal(await browser.run(LAST), '');
       // Headless Chromium has a fullscreen of only 800 x 600, so all points must fit in it.
       await browser.hover([

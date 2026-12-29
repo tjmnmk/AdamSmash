@@ -60,7 +60,7 @@ Each instance shows:
 | Finger drag, or mouse movement with or without a button pressed | Colourful trail |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
-- Holding a key down reacts again only once per second.
+- Holding a key down reacts again at most four times per second.
 - Multiple simultaneous touches are supported.
 - Objects disappear after 5 seconds, and at most 8 are on screen. An object that a new one would cover fades out early.
 - A new voice clip interrupts the previous one, so sounds do not pile up.
@@ -68,7 +68,7 @@ Each instance shows:
 ### Reactions to a tap
 - Each picture has one of four reactions: it **laughs** (wiggles and giggles), **jumps**, **spins** or **flies away** upwards. Earth laughs, the frog jumps, Saturn spins, the rocket flies away. Pictures without a set reaction, and digits, laugh.
 - Each reaction has its own soft sound, and the voice repeats the letter and the name.
-- A picture that is still reacting ignores further taps. After reacting, it stays for at least 2.5 more seconds, unless it flew away.
+- Each picture reacts only once. The next tap on it brings a new picture, as on an empty place, and the old one fades out. Until then, it stays for at least 2.5 seconds after reacting, unless it flew away.
 - With reduced motion enabled, the picture only fades slightly and back, or fades out instead of flying away.
 
 ### Night mode

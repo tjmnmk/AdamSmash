@@ -246,12 +246,12 @@ export class Stage {
       const otherSize = this.measure(other.content);
       const overlapX = (size.halfWidth + otherSize.halfWidth) * 0.8 - Math.abs(item.x - other.x);
       const overlapY = (size.halfHeight + otherSize.halfHeight) * 0.8 - Math.abs(item.y - other.y);
-      if (overlapX > 0 && overlapY > 0) other.endsAt = Math.min(other.endsAt, now + FADE_OUT);
+      if (overlapX > 0 && overlapY > 0) this.dismiss(other);
     }
 
     const alive = this.items.filter((other) => other.endsAt - now > FADE_OUT);
     for (const old of alive.slice(0, Math.max(0, alive.length - pace.maxItems + 1))) {
-      old.endsAt = now + FADE_OUT;
+      this.dismiss(old);
     }
     this.items.push(item);
     if (pace.sparks) this.addSparks(item, 10, COLOURS, SPARK_LIFE);
@@ -274,11 +274,11 @@ export class Stage {
   }
 
   /**
-   * Finds the picture at a place and lets it react.
+   * Lets the picture at a place react. Each picture reacts only once.
    * @param {{ x: number, y: number }} place
    * @param {(content: Content) => Reaction} choose
-   * @returns {{ content: Content, started: Reaction | null } | null} null when nothing
-   *   is there; started is null when the picture is still busy with the previous tap
+   * @returns {{ content: Content, reaction: Reaction } | null} null when there is no
+   *   picture that can still react
    */
   tap(place, choose) {
     const now = performance.now();
@@ -291,23 +291,26 @@ export class Stage {
         Math.abs(place.y - candidate.y) <= halfHeight
       );
     });
-    if (!item) return null;
-    const { content, reaction: last } = item;
-    if (last && now < last.startedAt + last.length) return { content, started: null };
-
+    if (!item || item.reaction) return null;
+    const { content } = item;
     const type = choose(content);
     const length = REACTION_LENGTH[type] * item.pace.reaction;
     item.reaction = { type, startedAt: now, length };
     if (type === 'fly') item.endsAt = now + (this.reducedMotion ? FADE_OUT : length);
     else item.endsAt = Math.max(item.endsAt, now + length + STAY_AFTER_REACTION);
-    return { content, started: type };
+    return { content, reaction: type };
+  }
+
+  /** Lets a picture fade out now, unless it is already flying away. @param {Item} item */
+  dismiss(item) {
+    if (item.reaction?.type === 'fly') return;
+    item.endsAt = Math.min(item.endsAt, performance.now() + FADE_OUT);
   }
 
   /** Everything leaves and one sleeping picture stays. @param {string} picture */
   sleep(picture) {
-    const now = performance.now();
-    for (const item of this.items) item.endsAt = Math.min(item.endsAt, now + FADE_OUT);
-    this.sleeper = { picture, bornAt: now };
+    for (const item of this.items) this.dismiss(item);
+    this.sleeper = { picture, bornAt: performance.now() };
   }
 
   /**

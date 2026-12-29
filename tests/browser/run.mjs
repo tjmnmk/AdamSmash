@@ -145,7 +145,7 @@ const PARTS = {
       });
     }
 
-    await step('tapping a picture makes it react', async () => {
+    await step('a picture reacts to the first tap, the next one brings a new picture', async () => {
       // Everything else has to leave first, so that the place is empty.
       await sleep(7000);
       await browser.pointer([[400, 300]]);
@@ -155,6 +155,8 @@ const PARTS = {
       assert.match(await browser.run(LAST), /^tap:(laugh|jump|spin|fly)$/);
       await sleep(250);
       await picture('tap');
+      await browser.pointer([[400, 300]]);
+      assert.match(await browser.run(LAST), /^(letter|digit|shape):/);
     });
 
     await step('typing kuchtik calls the hidden guest', async () => {

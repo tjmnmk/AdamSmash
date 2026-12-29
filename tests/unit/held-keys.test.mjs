@@ -1,26 +1,27 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HeldKeys } from '../../public/js/held-keys.js';
+import { HeldKeys, REPEAT_EVERY } from '../../public/js/held-keys.js';
 
-test('a held key reacts once per second', () => {
+test('a held key reacts four times per second', () => {
+  assert.equal(REPEAT_EVERY, 250);
   const keys = new HeldKeys();
   assert.equal(keys.down('KeyA', false, 0), 'press');
-  const reactions = [];
-  for (let now = 500; now <= 3500; now += 30) {
-    if (keys.down('KeyA', true, now)) reactions.push(now);
+  let reactions = 0;
+  for (let now = 500; now < 2500; now += 25) {
+    if (keys.down('KeyA', true, now)) reactions += 1;
   }
-  assert.equal(reactions.length, 3);
+  assert.equal(reactions, 8);
 });
 
 test('repeats reported as quick releases are slowed down too', () => {
   const keys = new HeldKeys();
   assert.equal(keys.down('KeyA', false, 0), 'press');
   let reactions = 0;
-  for (let now = 500; now <= 3500; now += 30) {
+  for (let now = 500; now < 2500; now += 25) {
     keys.up('KeyA', now);
     if (keys.down('KeyA', false, now + 1)) reactions += 1;
   }
-  assert.equal(reactions, 3);
+  assert.equal(reactions, 8);
 });
 
 test('fast separate presses all react', () => {

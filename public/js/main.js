@@ -256,16 +256,14 @@ function chooseReaction(content) {
 
 /**
  * @param {{ x: number, y: number }} place
- * @returns {boolean} false when there is no picture to tap
+ * @returns {boolean} false when no picture there can react, so a new one should appear
  */
 function tapPicture(place) {
   const tapped = stage.tap(place, chooseReaction);
   if (!tapped) return false;
-  if (tapped.started) {
-    sound.react(tapped.started);
-    speak(tapped.content);
-    canvas.dataset.last = `tap:${tapped.started}`;
-  }
+  sound.react(tapped.reaction);
+  speak(tapped.content);
+  canvas.dataset.last = `tap:${tapped.reaction}`;
   return true;
 }
 

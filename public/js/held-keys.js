@@ -1,5 +1,5 @@
 /** How often a held key reacts again, in milliseconds. */
-export const REPEAT_EVERY = 1000;
+export const REPEAT_EVERY = 250;
 /**
  * Some systems report a held key as quick releases and presses without marking them
  * as repeats. Nobody can release and press a key this fast.

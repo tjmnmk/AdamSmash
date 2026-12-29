@@ -5,7 +5,7 @@ import { HeldKeys } from './held-keys.js';
 import { setUpInstall } from './install.js';
 import { issueLink, readInstances } from './instances.js';
 import { Background, photoCredit } from './photos.js';
-import { Sound, letterClip } from './sound.js';
+import { Sound, letterClip, wordClip } from './sound.js';
 import { Stage } from './stage.js';
 import { ScreenLight } from './wake-lock.js';
 import { Words, pick } from './words.js';
@@ -222,7 +222,7 @@ function speak(content) {
     return;
   }
   const clips = content.letter ? [letterClip(content.letter)] : [];
-  if (content.name) clips.push(`word-${content.picture}`);
+  if (content.name) clips.push(wordClip(content.picture));
   sound.speak(lang, clips);
 }
 
@@ -325,10 +325,13 @@ const trails = new Map();
 /** @param {EventTarget | null} target */
 const isExit = (target) => target instanceof Node && exitButton.contains(target);
 
+/** Some keyboards, for example on phones, do not report the code. @param {KeyboardEvent} event */
+const keyId = (event) => event.code || event.key;
+
 window.addEventListener('keydown', (event) => {
   if (!playing) return;
   event.preventDefault();
-  const press = heldKeys.down(event.code, event.repeat, performance.now());
+  const press = heldKeys.down(keyId(event), event.repeat, performance.now());
   if (!press) return;
   if (asleep) {
     stage.glimmer();
@@ -339,7 +342,7 @@ window.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('keyup', (event) => {
-  heldKeys.up(event.code, performance.now());
+  heldKeys.up(keyId(event), performance.now());
   // Alt alone would open the browser menu.
   if (playing) event.preventDefault();
 });

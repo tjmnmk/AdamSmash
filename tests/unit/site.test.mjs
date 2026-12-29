@@ -44,14 +44,6 @@ test('icons from the manifest exist', () => {
   }
 });
 
-test('recordings listed in voices.json exist', () => {
-  for (const [lang, clips] of Object.entries(readJson('public/voices.json'))) {
-    for (const clip of clips) {
-      assert.ok(existsSync(new URL(`public/assets/voice/${lang}/${clip}.mp3`, ROOT)), clip);
-    }
-  }
-});
-
 test('every entry in instances.json is valid', () => {
   const raw = readJson('public/instances.json');
   assert.ok(Array.isArray(raw));

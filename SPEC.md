@@ -171,6 +171,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Voice: pre-made MP3 files for each language (letters, words, digits, shapes).
 - Effects: generated with the Web Audio API.
 - If a voice clip is missing, only the effect is played.
+- `node tools/voices.mjs` lists the recordings that are still missing, with their file names and what to say. Finished ones are stored in `public/assets/voice/cs/` and `en/` and listed in `public/voices.json`.
 
 ## 5. Child safety
 - No rapid flashing: at most 3 flashes per second.
@@ -204,7 +205,7 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - On every push to `main`, once all checks pass: deployment to GitHub Pages, with a freshly generated file list in `sw.js`.
 - The tools come from the Alpine Linux repository in a container, not from the npm registry, and only actions made by GitHub are used. A stable Alpine release is used, so the tools do not change unexpectedly.
 - Forks can use the same workflow to publish their own version. The browser tests expect the original words, so they run only in the original repository.
-- Project-specific checks: every word has a picture and translations, every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
+- Project-specific checks: every letter (including the Czech accented ones), digit and other key has a picture; once a language has its first recording, every one of them must have a voice too; every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
 **One settings file for own instances:** `public/game.json` holds the title, the links to GitHub, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.

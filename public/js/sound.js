@@ -22,6 +22,14 @@ export function letterClip(letter) {
   return `letter-${plain.map((mark) => ACCENTS[mark] ?? mark).join('')}`;
 }
 
+/**
+ * File name of the recording of a word: "earth" is "word-earth".
+ * @param {string} picture
+ */
+export function wordClip(picture) {
+  return `word-${picture.replace(/\.\w+$/, '').replace('/', '-')}`;
+}
+
 export class Sound {
   constructor() {
     /** @type {AudioContext | null} */

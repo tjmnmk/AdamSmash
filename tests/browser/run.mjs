@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { ALPHABET } from '../../tools/voices.mjs';
 import { BROWSERS, Browser } from './webdriver.mjs';
 
 const PUBLIC = new URL('../../public/', import.meta.url);
@@ -301,6 +302,29 @@ const PARTS = {
       await browser.press('z');
       assert.equal(await browser.run(LAST), 'letter:Z:earth');
     });
+  },
+
+  async letters({ browser, url, step }) {
+    for (const lang of ['cs', 'en']) {
+      await step(`${lang}: every letter and digit shows its picture`, async () => {
+        await open(browser, url);
+        await browser.click(`input[name="lang"][value="${lang}"]`);
+        await browser.click('#play');
+        const withoutWord = [];
+        for (const letter of ALPHABET[lang]) {
+          await browser.press(letter.toLowerCase());
+          const [type, shown, name] = (await browser.run(LAST)).split(':');
+          assert.deepEqual([type, shown], ['letter', letter]);
+          // The plain planet stands for a missing word, except for P as Planet.
+          if (name === 'planet' && letter !== 'P') withoutWord.push(letter);
+        }
+        assert.deepEqual(withoutWord, lang === 'cs' ? ['Q', 'W'] : []);
+        for (const digit of '0123456789') {
+          await browser.press(digit);
+          assert.equal(await browser.run(LAST), `digit:${digit}`);
+        }
+      });
+    }
   },
 
   async phone({ browser, url, step, picture }) {

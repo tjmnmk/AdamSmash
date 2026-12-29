@@ -1,26 +1,68 @@
-import { TEXT_INSIDE, pick } from './words.js';
+import { pictureUrl } from './game-data.js';
+import { pick } from './words.js';
 
-const LIFETIME = 5000;
+/**
+ * How lively the game is. Times are in milliseconds.
+ * @typedef {object} Pace
+ * @property {number} lifetime how long a picture stays
+ * @property {number} grow how long it takes to appear
+ * @property {number} maxItems
+ * @property {number} sway speed of the gentle movement
+ * @property {number} trail how long the trail stays
+ * @property {boolean} sparks
+ * @property {number} reaction how much longer the reactions to a tap take
+ */
+/** @type {Pace} */
+const LIVELY = {
+  lifetime: 5000,
+  grow: 450,
+  maxItems: 8,
+  sway: 1,
+  trail: 900,
+  sparks: true,
+  reaction: 1,
+};
+/** @type {Pace} */
+const CALM = {
+  lifetime: 8000,
+  grow: 1400,
+  maxItems: 4,
+  sway: 0.45,
+  trail: 1500,
+  sparks: false,
+  reaction: 1.6,
+};
+/** How long the reactions to a tap take. @type {Record<Reaction, number>} */
+const REACTION_LENGTH = { laugh: 1000, jump: 800, spin: 900, fly: 1500 };
+/** A picture that was tapped stays at least this long after its reaction. */
+const STAY_AFTER_REACTION = 2500;
 const FADE_IN = 150;
 const FADE_OUT = 700;
-const GROW = 450;
-const MAX_ITEMS = 8;
 const FLIGHT = 10000;
-const TRAIL_LIFE = 900;
 const MAX_TRAIL = 400;
 const SPARK_LIFE = 700;
+const GLIMMER_LIFE = 2600;
+const FALL_ASLEEP = 3000;
 const MAX_RASTERS = 24;
 const FONT = "ui-rounded, 'Arial Rounded MT Bold', Nunito, 'Varela Round', system-ui, sans-serif";
 const INK = '#2b2350';
 const COLOURS = ['#ffe14d', '#ff8fab', '#7bdc4f', '#6cc9ff', '#ffb04d', '#d0a5ff'];
 
+/** @typedef {import('./game-data.js').Reaction} Reaction */
 /**
- * What to show. Pictures may carry a letter and a name; digits show that many stars.
- * @typedef {{ picture: string, letter?: string, name?: string } | { digit: number }} Content
+ * A picture may carry a letter and a name, written inside it when there is room.
+ * @typedef {object} PictureContent
+ * @property {string} picture
+ * @property {string} [letter]
+ * @property {string} [name]
+ * @property {boolean} [inside]
  */
+/** What to show; a digit shows that many stars. @typedef {PictureContent | { digit: number }} Content */
 /**
  * @typedef {object} Item
  * @property {Content} content
+ * @property {Pace} pace
+ * @property {{ type: Reaction, startedAt: number, length: number } | null} reaction
  * @property {string} colour
  * @property {number} x centre of the whole block
  * @property {number} y
@@ -29,8 +71,16 @@ const COLOURS = ['#ffe14d', '#ff8fab', '#7bdc4f', '#6cc9ff', '#ffb04d', '#d0a5ff
  * @property {number} endsAt
  */
 /** @typedef {{ x: number, y: number, depth: number, phase: number, speed: number }} Star */
-/** @typedef {{ x: number, y: number, hue: number, bornAt: number }} TrailDot */
-/** @typedef {{ x: number, y: number, angle: number, colour: string, bornAt: number }} Spark */
+/** @typedef {{ x: number, y: number, hue: number, bornAt: number, life: number }} TrailDot */
+/**
+ * @typedef {object} Spark
+ * @property {number} x
+ * @property {number} y
+ * @property {number} angle
+ * @property {string} colour
+ * @property {number} bornAt
+ * @property {number} life
+ */
 /** @typedef {{ picture: string, bornAt: number, direction: 1 | -1, height: number }} Flight */
 
 /** @param {number} value @param {number} min @param {number} max */
@@ -42,6 +92,32 @@ function clamp(value, min, max) {
 function settle(t) {
   const u = t - 1;
   return 1 + 2.2 * u ** 3 + 1.2 * u ** 2;
+}
+
+/**
+ * How a reaction changes a picture.
+ * @param {Reaction} type
+ * @param {number} t 0 to 1
+ * @returns {{ turn: number, wide: number, tall: number, hop: number, away: number }}
+ *   hop is a height in units, away goes from 0 to 1 when the picture leaves the screen
+ */
+function pose(type, t) {
+  const still = { turn: 0, wide: 1, tall: 1, hop: 0, away: 0 };
+  if (type === 'jump') {
+    const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (1 - 0.5 * t);
+    return { ...still, hop: 0.13 * hop, wide: 1.06 - 0.1 * hop, tall: 0.94 + 0.12 * hop };
+  }
+  if (type === 'spin') return { ...still, turn: (1 - Math.cos(t * Math.PI)) * Math.PI };
+  if (type === 'fly') {
+    // Crouches first, then leaves faster and faster.
+    if (t < 0.25) {
+      const crouch = Math.sin((t / 0.25) * Math.PI);
+      return { ...still, wide: 1 + 0.1 * crouch, tall: 1 - 0.14 * crouch };
+    }
+    return { ...still, wide: 0.95, tall: 1.05, away: ((t - 0.25) / 0.75) ** 2 };
+  }
+  const wiggle = Math.sin(t * Math.PI * 8) * (1 - t);
+  return { ...still, turn: 0.09 * wiggle, wide: 1 + 0.07 * wiggle, tall: 1 - 0.07 * wiggle };
 }
 
 /** Draws everything that moves. Knows nothing about keys, languages or sounds. */
@@ -57,7 +133,14 @@ export class Stage {
     this.unit = 1;
     this.ratio = 1;
     this.reducedMotion = false;
+    /** Slower, with fewer things on the screen. */
+    this.calm = false;
+    /** How much to darken everything, 0 to 1. The change is gradual. */
+    this.dim = 0;
+    this.dimNow = 0;
     this.lastFrame = 0;
+    /** @type {{ picture: string, bornAt: number } | null} */
+    this.sleeper = null;
     /** @type {Map<string, HTMLImageElement>} */
     this.pictures = new Map();
     /** @type {Map<string, { canvas: HTMLCanvasElement, pixels: number }>} */
@@ -84,8 +167,9 @@ export class Stage {
   /**
    * A picture that fails to load is skipped, the game works without it.
    * @param {readonly string[]} names
+   * @param {string} folder
    */
-  async loadPictures(names) {
+  async loadPictures(names, folder) {
     await Promise.all(
       names.map(
         (name) =>
@@ -95,8 +179,11 @@ export class Stage {
               this.pictures.set(name, image);
               resolve(undefined);
             };
-            image.onerror = () => resolve(undefined);
-            image.src = `assets/pictures/adamsmash/${name}.svg`;
+            image.onerror = () => {
+              console.warn(`The picture "${name}" cannot be loaded.`);
+              resolve(undefined);
+            };
+            image.src = pictureUrl(name, folder);
           }),
       ),
     );
@@ -126,6 +213,7 @@ export class Stage {
     this.trail = [];
     this.sparks = [];
     this.flight = null;
+    this.sleeper = null;
   }
 
   /**
@@ -134,15 +222,18 @@ export class Stage {
    */
   show(content, at) {
     const now = performance.now();
+    const pace = this.calm ? CALM : LIVELY;
     /** @type {Item} */
     const item = {
       content,
+      pace,
+      reaction: null,
       colour: pick(COLOURS),
       x: 0,
       y: 0,
       phase: Math.random() * Math.PI * 2,
       bornAt: now,
-      endsAt: now + LIFETIME,
+      endsAt: now + pace.lifetime,
     };
     const place = at ?? this.freePlace();
     item.x = place.x;
@@ -159,18 +250,72 @@ export class Stage {
     }
 
     const alive = this.items.filter((other) => other.endsAt - now > FADE_OUT);
-    for (const old of alive.slice(0, Math.max(0, alive.length - MAX_ITEMS + 1))) {
+    for (const old of alive.slice(0, Math.max(0, alive.length - pace.maxItems + 1))) {
       old.endsAt = now + FADE_OUT;
     }
     this.items.push(item);
+    if (pace.sparks) this.addSparks(item, 10, COLOURS, SPARK_LIFE);
+  }
 
-    if (!this.reducedMotion) {
-      for (let i = 0; i < 10; i += 1) {
-        const angle = ((i + Math.random() * 0.5) / 10) * Math.PI * 2;
-        this.sparks.push({ x: item.x, y: item.y, angle, colour: pick(COLOURS), bornAt: now });
-      }
-      this.sparks = this.sparks.slice(-80);
+  /**
+   * @param {{ x: number, y: number }} from
+   * @param {number} count
+   * @param {readonly string[]} colours
+   * @param {number} life
+   */
+  addSparks(from, count, colours, life) {
+    if (this.reducedMotion) return;
+    const bornAt = performance.now();
+    for (let i = 0; i < count; i += 1) {
+      const angle = ((i + Math.random() * 0.5) / count) * Math.PI * 2;
+      this.sparks.push({ x: from.x, y: from.y, angle, colour: pick(colours), bornAt, life });
     }
+    this.sparks = this.sparks.slice(-80);
+  }
+
+  /**
+   * Finds the picture at a place and lets it react.
+   * @param {{ x: number, y: number }} place
+   * @param {(content: Content) => Reaction} choose
+   * @returns {{ content: Content, started: Reaction | null } | null} null when nothing
+   *   is there; started is null when the picture is still busy with the previous tap
+   */
+  tap(place, choose) {
+    const now = performance.now();
+    const item = [...this.items].reverse().find((candidate) => {
+      const { halfWidth, halfHeight } = this.measure(candidate.content);
+      return (
+        candidate.endsAt - now > FADE_OUT &&
+        candidate.reaction?.type !== 'fly' &&
+        Math.abs(place.x - candidate.x) <= halfWidth &&
+        Math.abs(place.y - candidate.y) <= halfHeight
+      );
+    });
+    if (!item) return null;
+    const { content, reaction: last } = item;
+    if (last && now < last.startedAt + last.length) return { content, started: null };
+
+    const type = choose(content);
+    const length = REACTION_LENGTH[type] * item.pace.reaction;
+    item.reaction = { type, startedAt: now, length };
+    if (type === 'fly') item.endsAt = now + (this.reducedMotion ? FADE_OUT : length);
+    else item.endsAt = Math.max(item.endsAt, now + length + STAY_AFTER_REACTION);
+    return { content, started: type };
+  }
+
+  /** Everything leaves and one sleeping picture stays. @param {string} picture */
+  sleep(picture) {
+    const now = performance.now();
+    for (const item of this.items) item.endsAt = Math.min(item.endsAt, now + FADE_OUT);
+    this.sleeper = { picture, bornAt: now };
+  }
+
+  /**
+   * The quiet answer to keys and taps while the game sleeps.
+   * @param {{ x: number, y: number }} [at]
+   */
+  glimmer(at = { x: Math.random() * this.width, y: Math.random() * this.height }) {
+    this.addSparks(at, 5, ['#fff3c4'], GLIMMER_LIFE);
   }
 
   /**
@@ -198,6 +343,7 @@ export class Stage {
     const distance = Math.hypot(to.x - from.x, to.y - from.y);
     const steps = clamp(Math.ceil(distance / (this.unit * 0.015)), 1, 40);
     const bornAt = performance.now();
+    const life = (this.calm ? CALM : LIVELY).trail;
     for (let i = 1; i <= steps; i += 1) {
       const t = i / steps;
       this.trail.push({
@@ -205,6 +351,7 @@ export class Stage {
         y: from.y + (to.y - from.y) * t,
         hue,
         bornAt,
+        life,
       });
     }
     this.trail = this.trail.slice(-MAX_TRAIL);
@@ -258,7 +405,7 @@ export class Stage {
       const height = 0.4 * u + rows * 0.12 * u;
       return { picture: 0, letter: 0.46 * u, name: 0, halfWidth: 0.31 * u, halfHeight: height / 2 };
     }
-    if (content.letter && TEXT_INSIDE.has(content.picture)) {
+    if (content.letter && content.inside) {
       const picture = 0.6 * u;
       const letter = (content.name ? 0.25 : 0.34) * picture;
       const half = picture / 2;
@@ -295,16 +442,18 @@ export class Stage {
     context.clearRect(0, 0, this.width, this.height);
     this.drawStars(now, elapsed);
 
-    this.trail = this.trail.filter((dot) => now - dot.bornAt < TRAIL_LIFE);
+    this.trail = this.trail.filter((dot) => now - dot.bornAt < dot.life);
     for (const dot of this.trail) {
-      const left = clamp(1 - (now - dot.bornAt) / TRAIL_LIFE, 0, 1);
+      const left = clamp(1 - (now - dot.bornAt) / dot.life, 0, 1);
       context.fillStyle = `hsl(${dot.hue} 95% 70% / ${left * 0.8})`;
       this.disc(dot.x, dot.y, this.unit * 0.03 * left);
     }
 
-    this.sparks = this.sparks.filter((spark) => now - spark.bornAt < SPARK_LIFE);
+    this.drawSleeper(now);
+
+    this.sparks = this.sparks.filter((spark) => now - spark.bornAt < spark.life);
     for (const spark of this.sparks) {
-      const t = clamp((now - spark.bornAt) / SPARK_LIFE, 0, 1);
+      const t = clamp((now - spark.bornAt) / spark.life, 0, 1);
       const distance = this.unit * (0.12 + 0.24 * (1 - (1 - t) ** 2));
       context.globalAlpha = 1 - t;
       context.fillStyle = spark.colour;
@@ -319,6 +468,40 @@ export class Stage {
     this.items = this.items.filter((item) => now < item.endsAt);
     for (const item of this.items) this.drawItem(item, now);
     this.drawFlight(now);
+
+    this.dimNow += (this.dim - this.dimNow) * Math.min(1, elapsed / 800);
+    if (this.dimNow > 0.005) {
+      // Darkens only what is drawn; the photograph below has its own brightness.
+      context.globalCompositeOperation = 'source-atop';
+      context.fillStyle = `rgb(11 8 32 / ${this.dimNow})`;
+      context.fillRect(0, 0, this.width, this.height);
+      context.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  /** @param {number} now */
+  drawSleeper(now) {
+    if (!this.sleeper) return;
+    const { context, unit } = this;
+    const age = Math.max(0, now - this.sleeper.bornAt);
+    const alpha = Math.min(1, age / FALL_ASLEEP);
+    const breath = this.reducedMotion ? 1 : 1 + 0.025 * Math.sin(age / 900);
+    context.save();
+    context.translate(this.width / 2, this.height / 2);
+    context.globalAlpha = alpha;
+    context.save();
+    context.scale(breath, breath);
+    this.drawPicture(this.sleeper.picture, 0, 0, 0.5 * unit);
+    context.restore();
+    for (let i = 0; i < 3; i += 1) {
+      const t = this.reducedMotion ? 0.25 + i * 0.25 : (age / 6000 + i / 3) % 1;
+      context.save();
+      context.globalAlpha = alpha * Math.sin(t * Math.PI);
+      context.translate((0.2 + 0.14 * t) * unit, 0);
+      this.drawText('z', -(0.16 + 0.24 * t) * unit, (0.05 + 0.05 * t) * unit, '#cfe0ff');
+      context.restore();
+    }
+    context.restore();
   }
 
   /** @param {number} now @param {number} elapsed */
@@ -340,28 +523,45 @@ export class Stage {
   /** @param {Item} item @param {number} now */
   drawItem(item, now) {
     const { context, unit } = this;
+    const { content, pace, reaction } = item;
+    const size = this.measure(content);
     const age = Math.max(0, now - item.bornAt);
-    const alpha = Math.min(1, age / FADE_IN, (item.endsAt - now) / FADE_OUT);
-    let scale = 1;
-    let sway = 0;
-    let lift = 0;
+    let alpha = Math.min(1, age / FADE_IN, (item.endsAt - now) / FADE_OUT);
+    let wide = 1;
+    let tall = 1;
+    let turn = 0;
+    let y = item.y;
     if (!this.reducedMotion) {
-      if (age < GROW) scale = Math.max(0.01, settle(age / GROW));
-      sway = Math.sin(item.phase + age / 1400) * 0.05;
-      lift = Math.sin(item.phase + age / 1100) * 0.008 * unit;
+      if (age < pace.grow) wide = tall = Math.max(0.01, settle(age / pace.grow));
+      const time = age * pace.sway;
+      turn = Math.sin(item.phase + time / 1400) * 0.05;
+      y += Math.sin(item.phase + time / 1100) * 0.008 * unit;
+    }
+
+    const t = reaction ? (now - reaction.startedAt) / reaction.length : 1;
+    if (reaction && t < 1) {
+      if (this.reducedMotion) {
+        if (reaction.type !== 'fly') alpha *= 1 - 0.4 * Math.sin(clamp(t, 0, 1) * Math.PI);
+      } else {
+        const change = pose(reaction.type, clamp(t, 0, 1));
+        wide *= change.wide;
+        tall *= change.tall;
+        turn += change.turn;
+        y -= change.hop * unit + change.away * (item.y + size.halfHeight * 1.2);
+        // It flies off the screen, so it does not fade.
+        if (reaction.type === 'fly') alpha = Math.min(1, age / FADE_IN);
+      }
     }
 
     context.save();
     context.globalAlpha = clamp(alpha, 0, 1);
-    context.translate(item.x, item.y + lift);
-    context.rotate(sway);
-    context.scale(scale, scale);
+    context.translate(item.x, y);
+    context.rotate(turn);
+    context.scale(wide, tall);
 
-    const { content } = item;
-    const size = this.measure(content);
     if ('digit' in content) {
       this.drawDigit(content.digit, item.colour, size.letter, size.halfHeight);
-    } else if (content.letter && TEXT_INSIDE.has(content.picture)) {
+    } else if (content.letter && content.inside) {
       this.drawPicture(content.picture, 0, 0, size.picture);
       const middle = (content.name ? 0.155 : 0.2) * size.picture;
       this.drawText(content.letter, middle, size.letter, item.colour);

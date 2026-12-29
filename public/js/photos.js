@@ -1,47 +1,13 @@
-/** @typedef {import('./words.js').Lang} Lang */
-/**
- * @typedef {object} Photo
- * @property {string} file
- * @property {string} focus CSS object-position, what to keep visible on narrow screens
- * @property {Record<Lang, string>} name
- * @property {string} credit must stay complete and unchanged, see ASSETS.md
- * @property {string} source
- */
-
-/** @type {Photo[]} */
-export const PHOTOS = [
-  {
-    file: 'weic2205a.jpg',
-    focus: '50% 50%',
-    name: { cs: 'Mlhovina Carina', en: 'Carina Nebula' },
-    credit: 'NASA, ESA, CSA, and STScI',
-    source: 'https://esawebb.org/images/weic2205a/',
-  },
-  {
-    file: 'weic2216b.jpg',
-    focus: '65% 50%',
-    name: { cs: 'Pilíře stvoření', en: 'Pillars of Creation' },
-    credit: 'NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).',
-    source: 'https://esawebb.org/images/weic2216b/',
-  },
-  {
-    file: 'weic2212a.jpg',
-    focus: '55% 50%',
-    name: { cs: 'Mlhovina Tarantule', en: 'Tarantula Nebula' },
-    credit: 'NASA, ESA, CSA, and STScI',
-    source: 'https://esawebb.org/images/weic2212a/',
-  },
-  {
-    file: 'weic2211a.jpg',
-    focus: '68% 50%',
-    name: { cs: 'Galaxie Kolo od vozu', en: 'Cartwheel Galaxy' },
-    credit: 'NASA, ESA, CSA, STScI',
-    source: 'https://esawebb.org/images/weic2211a/',
-  },
-];
+/** @typedef {import('./game-data.js').Lang} Lang */
+/** @typedef {import('./game-data.js').Photo} Photo */
 
 const CHANGE_EVERY = 60_000;
 const NAME_VISIBLE = 8_000;
+
+/** @param {Photo} photo @param {string} separator */
+export function photoCredit(photo, separator = ' · ') {
+  return [photo.credit, photo.license].filter(Boolean).join(separator);
+}
 
 /** Cross-fades the photographs and says what they show. */
 export class Background {
@@ -54,6 +20,10 @@ export class Background {
     this.layers = layers;
     this.nameElement = nameElement;
     this.creditElement = creditElement;
+    /** @type {readonly Photo[]} */
+    this.photos = [];
+    /** Nothing changes while the game sleeps. */
+    this.paused = false;
     this.index = -1;
     this.front = 0;
     /** @type {Lang} */
@@ -62,10 +32,12 @@ export class Background {
     this.nameTimer = undefined;
   }
 
-  start() {
+  /** @param {readonly Photo[]} photos */
+  start(photos) {
+    this.photos = photos;
     this.next();
     setInterval(() => {
-      if (!document.hidden) this.next();
+      if (!document.hidden && !this.paused) this.next();
     }, CHANGE_EVERY);
   }
 
@@ -75,9 +47,16 @@ export class Background {
     this.writeName();
   }
 
+  /** @param {number} brightness 0 to 1 */
+  setBrightness(brightness) {
+    for (const layer of this.layers) layer.style.filter = `brightness(${brightness.toFixed(3)})`;
+  }
+
   next() {
-    const index = (this.index + 1) % PHOTOS.length;
-    const photo = PHOTOS[index];
+    if (this.photos.length === 0) return;
+    const index = (this.index + 1) % this.photos.length;
+    if (index === this.index) return;
+    const photo = this.photos[index];
     const back = this.layers[1 - this.front];
     back.onload = () => {
       this.layers[this.front].classList.remove('visible');
@@ -85,7 +64,7 @@ export class Background {
       this.front = 1 - this.front;
       this.index = index;
       this.writeName();
-      this.creditElement.textContent = `${photo.credit} · CC BY 4.0`;
+      this.creditElement.textContent = photoCredit(photo);
       this.showName();
     };
     // A photograph that cannot be loaded is skipped next time.
@@ -93,11 +72,11 @@ export class Background {
       this.index = index;
     };
     back.style.objectPosition = photo.focus;
-    back.src = `assets/backgrounds/esa-webb/${photo.file}`;
+    back.src = `assets/backgrounds/${photo.file}`;
   }
 
   writeName() {
-    this.nameElement.textContent = PHOTOS[this.index]?.name[this.lang] ?? '';
+    this.nameElement.textContent = this.photos[this.index]?.name[this.lang] ?? '';
   }
 
   showName() {

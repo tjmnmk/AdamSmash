@@ -40,6 +40,11 @@
       <p data-i18n="tagline"></p>
       <button id="play" type="button" data-i18n="play" disabled></button>
 
+      <section id="problems" hidden>
+        <strong data-i18n="problemsTitle"></strong>
+        <ul id="problems-list"></ul>
+      </section>
+
       <section class="settings">
         <fieldset>
           <legend data-i18n="language"></legend>
@@ -49,6 +54,14 @@
         <label class="volume">
           <span data-i18n="volume"></span>
           <input id="volume" type="range" min="0" max="100" step="5" />
+        </label>
+        <label class="night">
+          <input id="night" type="checkbox" />
+          <span data-i18n="night"></span>
+        </label>
+        <label class="timer">
+          <span data-i18n="timer"></span>
+          <select id="timer"></select>
         </label>
       </section>
 
@@ -60,6 +73,7 @@
           <li data-i18n="parentsAndroid"></li>
           <li data-i18n="parentsIos"></li>
           <li data-i18n="parentsInstall"></li>
+          <li data-i18n="parentsTimer"></li>
           <li data-i18n="parentsTogether"></li>
         </ul>
       </details>

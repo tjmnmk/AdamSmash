@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { mailLink, readInstances } from '../../public/js/instances.js';
-import { PHOTOS } from '../../public/js/photos.js';
 import { currentServiceWorker, expectedServiceWorker } from '../../tools/update-sw.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -14,10 +13,14 @@ test('the offline file list is up to date', () => {
 });
 
 test('every photograph is used and credited in ASSETS.md', () => {
-  const files = readdirSync(new URL('public/assets/backgrounds/esa-webb/', ROOT));
-  assert.deepEqual(files.sort(), PHOTOS.map((photo) => photo.file).sort());
+  const { photos } = readJson('public/game.json');
+  const files = readdirSync(new URL('public/assets/backgrounds/', ROOT), { recursive: true });
+  assert.deepEqual(
+    files.filter((file) => /\.\w+$/.test(file)).sort(),
+    photos.map((photo) => photo.file).sort(),
+  );
   const rows = read('ASSETS.md').split('\n');
-  for (const { source, credit } of PHOTOS) {
+  for (const { source, credit } of photos) {
     const row = rows.find((text) => text.includes(source));
     assert.ok(row, `${source} is not in ASSETS.md`);
     assert.ok(row.includes(`| ${credit} |`), `The credit of ${source} differs`);

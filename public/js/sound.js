@@ -1,12 +1,29 @@
 import { pick } from './words.js';
 
-/** @typedef {import('./words.js').Lang} Lang */
+/** @typedef {import('./game-data.js').Lang} Lang */
+/** @typedef {import('./game-data.js').Reaction} Reaction */
+/** Frequency at the start and at the end, delay, length. @typedef {[number, number, number, number]} Slide */
 
 /** A pentatonic scale: any combination of these notes sounds pleasant. */
 const NOTES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
 const MIN_GAP = 0.07;
 /** The loudest the game can be, whatever the volume setting says. */
 const LOUDEST = 0.5;
+
+/** @type {Record<Reaction, Slide[]>} */
+const REACTION_SOUNDS = {
+  laugh: [0, 1, 2, 3, 4].map((i) => [620 + i * 40, 800 + i * 40, i * 0.12, 0.11]),
+  jump: [
+    [280, 560, 0, 0.22],
+    [330, 660, 0.36, 0.22],
+  ],
+  spin: [
+    [420, 840, 0, 0.4],
+    [840, 420, 0.4, 0.45],
+  ],
+  fly: [[200, 1000, 0.2, 1.1]],
+};
+const LULLABY = [392, 329.63, 392, 329.63, 293.66, 329.63, 261.63];
 
 /** @type {Record<string, string>} */
 const ACCENTS = { '\u030c': '-hacek', '\u0301': '-carka', '\u030a': '-krouzek' };
@@ -27,7 +44,11 @@ export class Sound {
     /** @type {GainNode | null} */
     this.output = null;
     this.volume = 0.6;
-    this.lastPop = 0;
+    /** Lowers the volume at night and when the game is getting tired, 0 to 1. */
+    this.quiet = 1;
+    /** Deeper and softer tones. */
+    this.calm = false;
+    this.lastPop = -1;
     /** @type {Record<Lang, Set<string>>} */
     this.clips = { cs: new Set(), en: new Set() };
     /** @type {Map<string, AudioBuffer>} */
@@ -53,15 +74,29 @@ export class Sound {
   stop() {
     this.speech += 1;
     this.stopVoice();
-    this.context?.suspend().catch(() => {});
+    // Closing also drops tones planned for later, such as the rest of the lullaby.
+    this.context?.close().catch(() => {});
+    this.context = null;
+    this.output = null;
+    this.lastPop = -1;
   }
 
   /** @param {number} volume 0 to 1 */
   setVolume(volume) {
     this.volume = volume;
-    if (this.context && this.output) {
-      this.output.gain.setTargetAtTime(volume * LOUDEST, this.context.currentTime, 0.02);
-    }
+    this.applyVolume();
+  }
+
+  /** @param {number} quiet 0 to 1 */
+  setQuiet(quiet) {
+    this.quiet = quiet;
+    this.applyVolume();
+  }
+
+  applyVolume() {
+    if (!this.context || !this.output) return;
+    const gain = this.volume * this.quiet * LOUDEST;
+    this.output.gain.setTargetAtTime(gain, this.context.currentTime, 0.02);
   }
 
   /**
@@ -75,17 +110,20 @@ export class Sound {
   tone(from, to, delay, length, loudness) {
     if (!this.context || !this.output) return;
     const start = this.context.currentTime + delay;
+    const pitch = this.calm ? 0.5 : 1;
+    const attack = this.calm ? 0.06 : 0.02;
+    const end = start + length * (this.calm ? 1.5 : 1);
     const oscillator = this.context.createOscillator();
     const envelope = this.context.createGain();
     oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(from, start);
-    oscillator.frequency.exponentialRampToValueAtTime(to, start + length);
+    oscillator.frequency.setValueAtTime(from * pitch, start);
+    oscillator.frequency.exponentialRampToValueAtTime(to * pitch, end);
     envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(loudness, start + 0.02);
-    envelope.gain.exponentialRampToValueAtTime(0.001, start + length);
+    envelope.gain.linearRampToValueAtTime(loudness, start + attack);
+    envelope.gain.exponentialRampToValueAtTime(0.001, end);
     oscillator.connect(envelope).connect(this.output);
     oscillator.start(start);
-    oscillator.stop(start + length + 0.02);
+    oscillator.stop(end + 0.02);
   }
 
   pop() {
@@ -103,6 +141,20 @@ export class Sound {
       [0.42, 1500, 2200],
     ]) {
       this.tone(from, to, delay, 0.13, 0.1);
+    }
+  }
+
+  /** The sound of a tapped picture. @param {Reaction} reaction */
+  react(reaction) {
+    for (const [from, to, delay, length] of REACTION_SOUNDS[reaction]) {
+      this.tone(from, to, delay, length, 0.25);
+    }
+  }
+
+  /** Says good night. Played while calm, which is an octave lower. */
+  lullaby() {
+    for (const [index, note] of LULLABY.entries()) {
+      this.tone(note * 2, note * 2, 0.5 + index * 0.9, 1.1, 0.4);
     }
   }
 

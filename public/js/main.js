@@ -1,13 +1,17 @@
-import { CONTACT_EMAIL } from './config.js';
+import { TIMER_CHOICES, bedtime } from './bedtime.js';
+import { allPictures, readGameData } from './game-data.js';
 import { GuestCounter } from './guests.js';
 import { HeldKeys } from './held-keys.js';
 import { mailLink, readInstances } from './instances.js';
-import { Background, PHOTOS } from './photos.js';
+import { Background, photoCredit } from './photos.js';
 import { Sound, letterClip } from './sound.js';
 import { Stage } from './stage.js';
-import { PICTURES, SHAPES, keyInput, pick, randomInput } from './words.js';
+import { ScreenLight } from './wake-lock.js';
+import { Words, pick } from './words.js';
 
-/** @typedef {import('./words.js').Lang} Lang */
+/** @typedef {import('./game-data.js').Lang} Lang */
+/** @typedef {import('./game-data.js').Reaction} Reaction */
+/** @typedef {import('./stage.js').Content} Content */
 /** @typedef {import('./words.js').Input} Input */
 
 /** Keep in step with the transition of #exit in style.css. */
@@ -29,21 +33,30 @@ const startScreen = find('#start', HTMLElement);
 const playButton = find('#play', HTMLButtonElement);
 const exitButton = find('#exit', HTMLButtonElement);
 const volumeInput = find('#volume', HTMLInputElement);
+const nightInput = find('#night', HTMLInputElement);
+const timerSelect = find('#timer', HTMLSelectElement);
 const canvas = find('#stage', HTMLCanvasElement);
 
 const stage = new Stage(canvas);
 const sound = new Sound();
-const guests = new GuestCounter();
 const heldKeys = new HeldKeys();
+const screenLight = new ScreenLight();
 const background = new Background(
   [...document.querySelectorAll('img')].filter((image) => image.classList.contains('photo')),
   find('#photo-name', HTMLElement),
   find('#photo-credit', HTMLElement),
 );
 
+/** The contents of game.json, replaced as soon as it is loaded. */
+let game = readGameData({}).data;
+let words = new Words(game.words);
+let guests = new GuestCounter([]);
+
 /** @type {Lang} */
 let lang = 'en';
 let playing = false;
+let asleep = false;
+let startedAt = 0;
 /** @type {Record<Lang, Record<string, string>>} */
 let texts = { cs: {}, en: {} };
 /** @type {unknown} */
@@ -92,6 +105,10 @@ function setLang(newLang) {
   for (const radio of document.querySelectorAll('input[name="lang"]')) {
     if (radio instanceof HTMLInputElement) radio.checked = radio.value === lang;
   }
+  for (const option of timerSelect.options) {
+    const minutes = Number(option.value);
+    option.textContent = minutes === 0 ? text('timerOff') : `${minutes} ${text('timerMinutes')}`;
+  }
   background.setLang(lang);
   renderInstances();
   renderCredits();
@@ -133,61 +150,129 @@ function renderInstances() {
       return item;
     }),
   );
-  if (CONTACT_EMAIL) {
+  if (game.contactEmail) {
     find('#instances-add', HTMLElement).hidden = false;
     find('#instances-mail', HTMLAnchorElement).href = mailLink(
-      CONTACT_EMAIL,
+      game.contactEmail,
       text('mailSubject'),
       text('mailBody'),
     );
-    find('#instances-address', HTMLElement).textContent = `(${CONTACT_EMAIL})`;
+    find('#instances-address', HTMLElement).textContent = `(${game.contactEmail})`;
   }
 }
 
 function renderCredits() {
   find('#credits', HTMLElement).replaceChildren(
-    ...PHOTOS.map((photo) => {
+    ...game.photos.map((photo) => {
       const item = document.createElement('li');
-      item.append(line(photo.name[lang], `${photo.credit} (CC BY 4.0)`));
-      item.append(externalLink(photo.source));
+      item.append(line(photo.name[lang], photoCredit(photo, ', ')));
+      if (photo.source) item.append(externalLink(photo.source));
       return item;
     }),
   );
 }
 
+/** Tells the person who edits game.json what is wrong. @param {string[]} problems */
+function renderProblems(problems) {
+  find('#problems', HTMLElement).hidden = problems.length === 0;
+  find('#problems-list', HTMLElement).replaceChildren(
+    ...problems.map((problem) => {
+      const item = document.createElement('li');
+      item.textContent = problem;
+      return item;
+    }),
+  );
+}
+
+/* ---------- Night mode and timer ---------- */
+
+/** Sets how dark, quiet and slow everything is right now. */
+function applyMood() {
+  const night = nightInput.checked;
+  const elapsed = playing ? Date.now() - startedAt : 0;
+  const { tiredness, asleep: over } = bedtime(elapsed, Number(timerSelect.value));
+  const between = (/** @type {number} */ awake, /** @type {number} */ tired) =>
+    awake + (tired - awake) * tiredness;
+
+  stage.calm = night || tiredness > 0;
+  sound.calm = stage.calm;
+  document.body.classList.toggle('calm', stage.calm);
+  background.setBrightness(between(night ? 0.3 : 0.6, 0.15));
+  sound.setQuiet(between(night ? 0.5 : 1, 0.3));
+  // The sleeping picture itself should stay easy to see.
+  stage.dim = over ? 0.25 : between(night ? 0.35 : 0, 0.6);
+
+  if (playing && over && !asleep) {
+    asleep = true;
+    background.paused = true;
+    trails.clear();
+    stage.sleep(game.sleepPicture);
+    sound.lullaby();
+    screenLight.letGo();
+    canvas.dataset.last = 'asleep';
+  }
+}
+
 /* ---------- Game ---------- */
+
+/** @param {Content} content */
+function speak(content) {
+  if ('digit' in content) {
+    sound.speak(lang, [`digit-${content.digit}`]);
+    return;
+  }
+  const clips = content.letter ? [letterClip(content.letter)] : [];
+  if (content.name) clips.push(`word-${content.picture}`);
+  sound.speak(lang, clips);
+}
+
+/** @param {Input} input @returns {Content} */
+function chooseContent(input) {
+  if (input.type === 'digit') return { digit: input.digit };
+  const choices = input.type === 'shape' ? game.shapes[lang] : input.words;
+  const word = choices.length > 0 ? pick(choices) : { picture: game.emptyLetterPicture, name: '' };
+  if (input.type === 'shape') return word;
+  return { ...word, letter: input.letter, inside: game.textInside.has(word.picture) };
+}
 
 /**
  * @param {Input} input
  * @param {{ x: number, y: number }} [at]
  */
 function react(input, at) {
+  const content = chooseContent(input);
   sound.pop();
-  if (input.type === 'digit') {
-    stage.show({ digit: input.digit }, at);
-    sound.speak(lang, [`digit-${input.digit}`]);
-    canvas.dataset.last = `digit:${input.digit}`;
-    return;
+  stage.show(content, at);
+  speak(content);
+  if ('digit' in content) canvas.dataset.last = `digit:${content.digit}`;
+  else if (content.letter) canvas.dataset.last = `letter:${content.letter}:${content.picture}`;
+  else canvas.dataset.last = `shape:${content.picture}`;
+}
+
+/** @param {Content} content @returns {Reaction} */
+function chooseReaction(content) {
+  return ('picture' in content && game.reactions.get(content.picture)) || 'laugh';
+}
+
+/**
+ * @param {{ x: number, y: number }} place
+ * @returns {boolean} false when there is no picture to tap
+ */
+function tapPicture(place) {
+  const tapped = stage.tap(place, chooseReaction);
+  if (!tapped) return false;
+  if (tapped.started) {
+    sound.react(tapped.started);
+    speak(tapped.content);
+    canvas.dataset.last = `tap:${tapped.started}`;
   }
-  if (input.type === 'shape') {
-    const shape = pick(SHAPES[lang]);
-    stage.show(shape, at);
-    sound.speak(lang, [`word-${shape.picture}`]);
-    canvas.dataset.last = `shape:${shape.picture}`;
-    return;
-  }
-  const word = input.words.length > 0 ? pick(input.words) : { picture: 'planet', name: '' };
-  stage.show({ ...word, letter: input.letter }, at);
-  const clips = [letterClip(input.letter)];
-  if (word.name) clips.push(`word-${word.picture}`);
-  sound.speak(lang, clips);
-  canvas.dataset.last = `letter:${input.letter}:${word.picture}`;
+  return true;
 }
 
 /** @param {string} [key] */
 function maybeGuest(key) {
   const guest = guests.press(key);
-  if (guest && stage.fly(guest)) {
+  if (guest && stage.fly(game.guests.get(guest) ?? guest)) {
     sound.chirp();
     canvas.dataset.guest = guest;
   }
@@ -208,16 +293,23 @@ async function enterFullscreen() {
 
 function startGame() {
   playing = true;
+  startedAt = Date.now();
   document.body.classList.add('playing');
   startScreen.hidden = true;
   exitButton.hidden = false;
   window.scrollTo(0, 0);
   sound.start();
+  applyMood();
   enterFullscreen();
+  screenLight.keepOn();
 }
 
 function stopGame() {
   playing = false;
+  asleep = false;
+  background.paused = false;
+  applyMood();
+  screenLight.letGo();
   document.body.classList.remove('playing');
   startScreen.hidden = false;
   exitButton.hidden = true;
@@ -239,7 +331,11 @@ window.addEventListener('keydown', (event) => {
   event.preventDefault();
   const press = heldKeys.down(event.code, event.repeat, performance.now());
   if (!press) return;
-  react(keyInput(event.key, lang));
+  if (asleep) {
+    stage.glimmer();
+    return;
+  }
+  react(words.key(event.key, lang));
   if (press === 'press') maybeGuest(event.key);
 });
 
@@ -253,13 +349,17 @@ window.addEventListener('pointerdown', (event) => {
   if (!playing || isExit(event.target)) return;
   event.preventDefault();
   const place = { x: event.clientX, y: event.clientY };
+  if (asleep) {
+    stage.glimmer(place);
+    return;
+  }
   trails.set(event.pointerId, { ...place, hue: Math.random() * 360 });
-  react(randomInput(lang), place);
+  if (!tapPicture(place)) react(words.random(lang), place);
   maybeGuest();
 });
 
 window.addEventListener('pointermove', (event) => {
-  if (!playing) return;
+  if (!playing || asleep) return;
   const place = { x: event.clientX, y: event.clientY };
   const trail = trails.get(event.pointerId);
   if (!trail) {
@@ -350,6 +450,22 @@ async function main() {
     settings.set('volume', volumeInput.value);
   });
 
+  nightInput.checked = settings.get('night') === 'on';
+  nightInput.addEventListener('change', () => {
+    settings.set('night', nightInput.checked ? 'on' : 'off');
+    applyMood();
+  });
+
+  for (const minutes of TIMER_CHOICES) timerSelect.add(new Option('', String(minutes)));
+  const timer = Number(settings.get('timer') ?? 0);
+  timerSelect.value = String(TIMER_CHOICES.includes(timer) ? timer : 0);
+  timerSelect.addEventListener('change', () => settings.set('timer', timerSelect.value));
+
+  applyMood();
+  setInterval(() => {
+    if (playing) applyMood();
+  }, 1000);
+
   for (const radio of document.querySelectorAll('input[name="lang"]')) {
     radio.addEventListener('change', () => {
       if (!(radio instanceof HTMLInputElement) || !radio.checked) return;
@@ -358,7 +474,8 @@ async function main() {
     });
   }
 
-  const [cs, en, instanceList, voices] = await Promise.all([
+  const [rawGame, cs, en, instanceList, voices] = await Promise.all([
+    loadJson('game.json', null),
     loadJson('i18n/cs.json', {}),
     loadJson('i18n/en.json', {}),
     loadJson('instances.json', []),
@@ -368,10 +485,23 @@ async function main() {
   instances = instanceList;
   sound.clips = { cs: new Set(voices.cs), en: new Set(voices.en) };
 
+  if (rawGame === null) {
+    setLang(initialLang());
+    renderProblems([text('gameDataBroken')]);
+    return;
+  }
+  const { data, problems } = readGameData(rawGame);
+  game = data;
+  words = new Words(game.words);
+  guests = new GuestCounter([...game.guests.keys()]);
+  document.title = game.title;
+  find('h1', HTMLElement).textContent = game.title;
+
   setLang(initialLang());
-  background.start();
+  renderProblems(problems);
+  background.start(game.photos);
   stage.start();
-  await stage.loadPictures(PICTURES);
+  await stage.loadPictures(allPictures(game), game.pictureFolder);
   playButton.addEventListener('click', startGame);
   playButton.disabled = false;
   registerServiceWorker();

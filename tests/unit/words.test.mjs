@@ -1,80 +1,54 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { readGameData } from '../../public/js/game-data.js';
 import { GuestCounter } from '../../public/js/guests.js';
 import { letterClip } from '../../public/js/sound.js';
-import {
-  PICTURES,
-  SHAPES,
-  TEXT_INSIDE,
-  WORDS,
-  baseLetters,
-  keyInput,
-  randomInput,
-} from '../../public/js/words.js';
+import { Words, baseLetters } from '../../public/js/words.js';
 
-const LANGS = ['cs', 'en'];
-
-test('every picture exists', () => {
-  for (const picture of [...PICTURES, ...TEXT_INSIDE]) {
-    const file = new URL(`../../public/assets/pictures/adamsmash/${picture}.svg`, import.meta.url);
-    assert.ok(existsSync(file), `${picture}.svg is missing`);
-  }
-});
-
-test('every word starts with its letter', () => {
-  for (const lang of LANGS) {
-    for (const [letter, words] of Object.entries(WORDS[lang])) {
-      for (const { name } of words) {
-        assert.equal(name.normalize('NFC')[0], letter, `${lang}: ${name}`);
-      }
-    }
-  }
-});
-
-test('both languages cover the whole alphabet and the same shapes', () => {
-  for (const lang of LANGS) {
-    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-      assert.ok(WORDS[lang][letter], `${lang}: ${letter}`);
-    }
-  }
-  const pictures = LANGS.map((lang) => SHAPES[lang].map((shape) => shape.picture));
-  assert.deepEqual(pictures[0], pictures[1]);
-});
+const file = new URL('../../public/game.json', import.meta.url);
+const { data } = readGameData(JSON.parse(readFileSync(file, 'utf8')));
+const words = new Words(data.words);
+const GUESTS = ['kuchtik', 'buchtik'];
 
 test('letters use the current language', () => {
-  assert.equal(keyInput('z', 'cs').words[0].name, 'Země');
-  assert.equal(keyInput('e', 'en').words[0].name, 'Earth');
-  assert.equal(keyInput('Ž', 'cs').words[0].name, 'Žába');
+  assert.equal(words.key('z', 'cs').words[0].name, 'Země');
+  assert.equal(words.key('e', 'en').words[0].name, 'Earth');
+  assert.equal(words.key('Ž', 'cs').words[0].name, 'Žába');
 });
 
 test('an accented letter without a word uses its base letter but stays accented', () => {
-  const input = keyInput('ě', 'cs');
+  const input = words.key('ě', 'cs');
   assert.equal(input.letter, 'Ě');
   assert.equal(input.words[0].name, 'Europa');
-  assert.equal(keyInput('š', 'en').words[0].name, 'Sun');
+  assert.equal(words.key('š', 'en').words[0].name, 'Sun');
 });
 
 test('letters without any word are still letters', () => {
-  assert.deepEqual(keyInput('q', 'cs'), { type: 'letter', letter: 'Q', words: [] });
-  assert.deepEqual(keyInput('ж', 'en'), { type: 'letter', letter: 'Ж', words: [] });
-  assert.equal(keyInput('ß', 'en').letter, 'ß');
+  assert.deepEqual(words.key('q', 'cs'), { type: 'letter', letter: 'Q', words: [] });
+  assert.deepEqual(words.key('ж', 'en'), { type: 'letter', letter: 'Ж', words: [] });
+  assert.equal(words.key('ß', 'en').letter, 'ß');
 });
 
 test('digits and other keys', () => {
-  assert.deepEqual(keyInput('7', 'cs'), { type: 'digit', digit: 7 });
+  assert.deepEqual(words.key('7', 'cs'), { type: 'digit', digit: 7 });
   for (const key of ['Enter', ' ', 'Dead', 'Shift', 'F5', '+', 'Unidentified']) {
-    assert.deepEqual(keyInput(key, 'cs'), { type: 'shape' }, key);
+    assert.deepEqual(words.key(key, 'cs'), { type: 'shape' }, key);
   }
 });
 
 test('taps show letters, shapes and digits', () => {
-  assert.equal(randomInput('cs', () => 0).type, 'letter');
-  assert.equal(randomInput('cs', () => 0.7).type, 'shape');
+  assert.equal(words.random('cs', () => 0).type, 'letter');
+  assert.equal(words.random('cs', () => 0.7).type, 'shape');
   assert.deepEqual(
-    randomInput('cs', () => 0.99),
+    words.random('cs', () => 0.99),
     { type: 'digit', digit: 9 },
   );
+});
+
+test('taps work even without any words', () => {
+  const empty = new Words(readGameData({}).data.words);
+  assert.equal(empty.random('cs', () => 0).type, 'shape');
 });
 
 test('names of recordings contain only plain characters', () => {
@@ -90,7 +64,7 @@ test('typing the name calls a guest, with or without diacritics', () => {
     ['BUCHTÍK', 'buchtik'],
     ['xxkuchtík', 'kuchtik'],
   ]) {
-    const counter = new GuestCounter(() => 0.5);
+    const counter = new GuestCounter(GUESTS, () => 0.5);
     const results = [...typed].map((key) => counter.press(key));
     assert.equal(results.at(-1), guest);
     assert.ok(results.slice(0, -1).every((result) => result === null));
@@ -102,9 +76,14 @@ test('a guest comes after 60 to 120 presses', () => {
     [() => 0, 60],
     [() => 0.999999, 120],
   ]) {
-    const counter = new GuestCounter(random);
+    const counter = new GuestCounter(GUESTS, random);
     let presses = 1;
     while (counter.press() === null) presses += 1;
     assert.equal(presses, expected);
   }
+});
+
+test('a game without guests works', () => {
+  const counter = new GuestCounter([], () => 0);
+  for (let i = 0; i < 200; i += 1) assert.equal(counter.press('a'), null);
 });

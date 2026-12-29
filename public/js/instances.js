@@ -15,6 +15,15 @@ export function localized(value, lang) {
   return typeof text === 'string' ? text : '';
 }
 
+/** URL.canParse() is missing in older Safari. @param {unknown} value */
+function parseUrl(value) {
+  try {
+    return typeof value === 'string' ? new URL(value) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Keeps only entries that are safe to show: an https address and at least one theme.
  * @param {unknown} raw parsed instances.json
@@ -24,9 +33,8 @@ export function localized(value, lang) {
 export function readInstances(raw, lang) {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((entry) => {
-    if (typeof entry?.url !== 'string' || !URL.canParse(entry.url)) return [];
-    const url = new URL(entry.url);
-    if (url.protocol !== 'https:' || !Array.isArray(entry.themes)) return [];
+    const url = parseUrl(entry?.url);
+    if (url?.protocol !== 'https:' || !Array.isArray(entry.themes)) return [];
     const themes = entry.themes
       .map((/** @type {unknown} */ theme) => localized(theme, lang))
       .filter(Boolean);

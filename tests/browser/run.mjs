@@ -21,13 +21,15 @@ const TYPES = {
 
 async function serve() {
   const missing = [];
+  /** Contents to serve instead of the real files. */
+  const replaced = new Map();
   const server = createServer((request, response) => {
     // The same sub-path as on GitHub Pages, to catch absolute addresses.
     const path = new URL(request.url, 'http://localhost').pathname.replace(/^\/AdamSmash\//, '');
     try {
       const file = path === '' ? 'index.html' : path;
       if (request.url.startsWith('/AdamSmash/') === false) throw new Error('outside');
-      const body = readFileSync(new URL(file, PUBLIC));
+      const body = replaced.get(file) ?? readFileSync(new URL(file, PUBLIC));
       response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'text/plain' }).end(body);
     } catch {
       if (request.url !== '/favicon.ico') missing.push(request.url);
@@ -35,31 +37,38 @@ async function serve() {
     }
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { server, missing, url: `http://127.0.0.1:${server.address().port}/AdamSmash/` };
+  const url = `http://127.0.0.1:${server.address().port}/AdamSmash/`;
+  return { server, missing, replaced, url };
 }
 
 const READY = "return document.querySelector('#play')?.disabled === false";
 const LAST = "return document.querySelector('#stage').dataset.last ?? ''";
 const PLAYING = "return document.body.classList.contains('playing')";
+/** The language at the start depends on the computer, so tests that need one choose it. */
+const CZECH = 'input[name="lang"][value="cs"]';
 
-async function check(name, port) {
-  const { server, missing, url } = await serve();
-  const browser = await Browser.open(name, port);
-  const picture = async (label) =>
-    writeFileSync(new URL(`${name}-${label}.png`, RESULTS), await browser.screenshot());
-  const step = async (title, action) => {
-    await action();
-    console.log(`  ok  ${title}`);
-  };
+/** @param {Browser} browser @param {string} url */
+async function open(browser, url) {
+  await browser.go(url);
+  await browser.until(READY);
+}
 
-  try {
+/** @param {Browser} browser @param {number} hold milliseconds */
+async function holdExit(browser, hold = 2300) {
+  const middle = await browser.run(`
+    const box = document.querySelector('#exit').getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2];`);
+  await browser.pointer([middle], { hold });
+}
+
+/** Independent parts, each with its own browser and server, that run at the same time. */
+const PARTS = {
+  async play({ browser, url, step, picture }) {
     await step('the start screen loads and remembers the language', async () => {
-      await browser.go(url);
-      await browser.until(READY);
-      await browser.click('input[name="lang"][value="cs"]');
+      await open(browser, url);
+      await browser.click(CZECH);
       assert.equal(await browser.run("return document.querySelector('#play').textContent"), 'Hrát');
-      await browser.go(url);
-      await browser.until(READY);
+      await open(browser, url);
       assert.equal(await browser.run('return document.documentElement.lang'), 'cs');
     });
 
@@ -118,7 +127,11 @@ async function check(name, port) {
         return painted / (data.length / 4);`);
       assert.ok(share > 0.05, `only ${share} of the screen is painted`);
     });
+  },
 
+  async touch({ browser, url, step, picture }) {
+    await open(browser, url);
+    await browser.click('#play');
     for (const pointerType of ['mouse', 'touch']) {
       await step(`${pointerType}: a press and a drag react`, async () => {
         await browser.run("document.querySelector('#stage').dataset.last = ''");
@@ -132,6 +145,18 @@ async function check(name, port) {
       });
     }
 
+    await step('tapping a picture makes it react', async () => {
+      // Everything else has to leave first, so that the place is empty.
+      await sleep(7000);
+      await browser.pointer([[400, 300]]);
+      assert.match(await browser.run(LAST), /^(letter|digit|shape):/);
+      await sleep(600);
+      await browser.pointer([[400, 300]]);
+      assert.match(await browser.run(LAST), /^tap:(laugh|jump|spin|fly)$/);
+      await sleep(250);
+      await picture('tap');
+    });
+
     await step('typing kuchtik calls the hidden guest', async () => {
       for (const key of 'kuchtik') await browser.press(key);
       assert.equal(
@@ -143,21 +168,79 @@ async function check(name, port) {
     });
 
     await step('only a long hold exits', async () => {
-      const middle = await browser.run(`
-        const box = document.querySelector('#exit').getBoundingClientRect();
-        return [box.x + box.width / 2, box.y + box.height / 2];`);
-      await browser.pointer([middle], { hold: 300 });
+      await holdExit(browser, 300);
       await sleep(2200);
       assert.equal(await browser.run(PLAYING), true);
-      await browser.pointer([middle], { hold: 2300 });
+      await holdExit(browser);
       assert.equal(await browser.run(PLAYING), false);
     });
+  },
 
-    await step('a phone-sized window works in both orientations', async () => {
-      for (const [width, height, label] of [
-        [390, 844, 'portrait'],
-        [844, 500, 'landscape'],
-      ]) {
+  async night({ browser, url, step, picture }) {
+    await step('night mode is darker and is remembered', async () => {
+      const brightness = "return document.querySelector('.photo').style.filter";
+      await open(browser, url);
+      assert.equal(await browser.run(brightness), 'brightness(0.6)');
+      await browser.click('#night');
+      assert.equal(await browser.run(brightness), 'brightness(0.3)');
+      await open(browser, url);
+      assert.equal(await browser.run("return document.querySelector('#night').checked"), true);
+      await browser.click('#play');
+      for (const key of ['k', 'z', '3']) await browser.press(key);
+      await sleep(3500);
+      await picture('night');
+    });
+  },
+
+  async timer({ browser, url, step, picture }) {
+    await step('the timer is off at first and then puts the game to sleep', async () => {
+      const locks = "return (window.lockCalls ?? []).join(' ')";
+      await open(browser, url);
+      await browser.click(CZECH);
+      assert.equal(await browser.run("return document.querySelector('#timer').value"), '0');
+      const canLock = await browser.run(`
+        if (!('wakeLock' in navigator)) return false;
+        window.lockCalls = [];
+        const lock = { release: async () => { window.lockCalls.push('off'); } };
+        navigator.wakeLock.request = async () => { window.lockCalls.push('on'); return lock; };
+        return true;`);
+      await browser.run(`
+        const timer = document.querySelector('#timer');
+        timer.value = '5';
+        timer.dispatchEvent(new Event('change'));`);
+      await browser.click('#play');
+      await browser.press('z');
+      if (canLock) assert.equal(await browser.run(locks), 'on');
+      await browser.run(`
+        const now = window.Date.now;
+        window.Date.now = () => now() + 5 * 60 * 1000;`);
+      await browser.until("return document.querySelector('#stage').dataset.last === 'asleep'");
+      if (canLock) assert.equal(await browser.run(locks), 'on off');
+      await browser.press('z');
+      await browser.pointer([[200, 200]]);
+      assert.equal(await browser.run(LAST), 'asleep');
+      await sleep(3500);
+      await browser.pointer([[250, 250]]);
+      await sleep(500);
+      await picture('asleep');
+    });
+
+    await step('the next game starts awake', async () => {
+      await holdExit(browser);
+      await browser.click('#play');
+      await browser.press('z');
+      assert.equal(await browser.run(LAST), 'letter:Z:earth');
+    });
+  },
+
+  async phone({ browser, url, step, picture }) {
+    await open(browser, url);
+    await browser.click(CZECH);
+    for (const [width, height, label] of [
+      [390, 844, 'portrait'],
+      [844, 500, 'landscape'],
+    ]) {
+      await step(`a phone-sized window works: ${label}`, async () => {
         await browser.resize(width, height);
         // Like on an iPhone, which has no fullscreen for web pages.
         await browser.run(
@@ -166,22 +249,41 @@ async function check(name, port) {
         await sleep(300);
         assert.ok(
           await browser.run('return document.documentElement.scrollWidth <= innerWidth'),
-          `${label}: the start screen is too wide`,
+          'the start screen is too wide',
         );
         await picture(`${label}-start`);
         await browser.click('#play');
         for (const key of ['k', 'z', '9', 'r']) await browser.press(key);
         await sleep(700);
         await picture(`${label}-play`);
-        const middle = await browser.run(`
-          const box = document.querySelector('#exit').getBoundingClientRect();
-          return [box.x + box.width / 2, box.y + box.height / 2];`);
-        await browser.pointer([middle], { hold: 2300 });
+        await holdExit(browser);
         assert.equal(await browser.run(PLAYING), false);
-      }
-    });
+      });
+    }
+  },
 
-    assert.deepEqual(missing, [], 'missing files');
+  async files({ browser, url, step, picture, server, replaced }) {
+    await step('mistakes in game.json are explained on the start screen', async () => {
+      const problems = `
+        const box = document.querySelector('#problems');
+        return box.hidden ? '' : box.textContent;`;
+      const good = readFileSync(new URL('game.json', PUBLIC), 'utf8');
+
+      replaced.set('game.json', good.replace('"rocket": "fly"', '"rocket": "explode"'));
+      await open(browser, url);
+      await browser.click(CZECH);
+      assert.match(await browser.run(problems), /reactions, rocket/);
+
+      replaced.set('game.json', good.slice(0, -10));
+      await browser.go(url);
+      await browser.until("return !document.querySelector('#problems').hidden");
+      assert.match(await browser.run(problems), /nepodařilo načíst/);
+      await picture('problems');
+
+      replaced.clear();
+      await open(browser, url);
+      assert.equal(await browser.run(problems), '');
+    });
 
     await step('the game works offline after the first visit', async () => {
       await browser.go(`${url}?sw`);
@@ -191,32 +293,46 @@ async function check(name, port) {
       await browser.until('return window.offlineReady === true');
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
-      await browser.go(`${url}?sw`);
-      await browser.until(READY);
+      await open(browser, `${url}?sw`);
       await browser.click('#play');
       await browser.press('z');
       assert.equal(await browser.run(LAST), 'letter:Z:earth');
       await browser.until("return document.querySelector('.photo.visible') !== null");
     });
+  },
+};
+
+/** @returns {Promise<{ lines: string[], failed: boolean }>} */
+async function check(name, part, port) {
+  const lines = [];
+  const site = await serve();
+  let browser;
+  const picture = async (label) =>
+    writeFileSync(new URL(`${name}-${label}.png`, RESULTS), await browser.screenshot());
+  const step = async (title, action) => {
+    await action();
+    lines.push(`  ok  ${title}`);
+  };
+  try {
+    browser = await Browser.open(name, port);
+    await PARTS[part]({ ...site, browser, step, picture });
+    assert.deepEqual(site.missing, [], 'missing files');
+    return { lines, failed: false };
   } catch (error) {
-    await picture('failure').catch(() => {});
-    throw error;
+    if (browser) await picture(`failure-${part}`).catch(() => {});
+    return { lines: [...lines, `  FAILED  ${part}: ${error.stack}`], failed: true };
   } finally {
-    await browser.close();
-    server.close();
+    await browser?.close();
+    site.server.close();
   }
 }
 
 mkdirSync(RESULTS, { recursive: true });
 const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(BROWSERS);
-let failures = 0;
-for (const [index, name] of names.entries()) {
-  console.log(name);
-  try {
-    await check(name, 9515 + index);
-  } catch (error) {
-    failures += 1;
-    console.log(`  FAILED  ${error.stack}`);
-  }
+for (const name of names) {
+  const results = await Promise.all(
+    Object.keys(PARTS).map((part, index) => check(name, part, 9515 + index)),
+  );
+  console.log([name, ...results.flatMap((result) => result.lines)].join('\n'));
+  if (results.some((result) => result.failed)) process.exitCode = 1;
 }
-process.exitCode = failures > 0 ? 1 : 0;

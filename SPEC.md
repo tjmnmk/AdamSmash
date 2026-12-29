@@ -25,7 +25,7 @@ A browser game for babies and toddlers aged 0–3, played together with a parent
 
 ### Start screen
 - A **Play** button that enables sound and enters fullscreen where the device supports it.
-- Settings: language and volume.
+- Settings: language, volume, night mode and timer. They are remembered on the device.
 - An **Other instances** box (see below).
 
 ### Other instances
@@ -55,7 +55,8 @@ Each instance shows:
 | Letter key | Picture of something starting with that letter, with the letter and its name (see *Letters and words*) |
 | Digit key | Digit with that many stars below it, spoken aloud |
 | Any other key | Random shape and its spoken name |
-| Tap or click | Random letter picture, shape or digit at the touched position |
+| Tap or click on an empty place | Random letter picture, shape or digit at the touched position |
+| Tap or click on a picture | The picture reacts (see *Reactions to a tap*) |
 | Finger drag, or mouse movement with or without a button pressed | Colourful trail |
 
 - The character actually typed (`event.key`) decides the response, so `ě š č ř ž ý á í é` work on a Czech keyboard.
@@ -63,6 +64,26 @@ Each instance shows:
 - Multiple simultaneous touches are supported.
 - Objects disappear after 5 seconds, and at most 8 are on screen. An object that a new one would cover fades out early.
 - A new voice clip interrupts the previous one, so sounds do not pile up.
+
+### Reactions to a tap
+- Each picture has one of four reactions: it **laughs** (wiggles and giggles), **jumps**, **spins** or **flies away** upwards. Earth laughs, the frog jumps, Saturn spins, the rocket flies away. Pictures without a set reaction, and digits, laugh.
+- Each reaction has its own soft sound, and the voice repeats the letter and the name.
+- A picture that is still reacting ignores further taps. After reacting, it stays for at least 2.5 more seconds, unless it flew away.
+- With reduced motion enabled, the picture only fades slightly and back, or fades out instead of flying away.
+
+### Night mode
+Optional and off by default. The photographs and pictures are darker, sounds are quieter, deeper and softer, pictures appear slowly and stay for 8 seconds, at most 4 are on screen, and there are no sparks.
+
+### Timer
+Optional and off by default; the choices are 5, 10, 15, 20 and 30 minutes.
+
+- During the last minute the game gradually gets darker and quieter, and slows down as in night mode.
+- When the time is up, the pictures leave, a short lullaby plays once and a sleeping moon stays on the screen.
+- While the game sleeps, keys and taps only make a faint, silent glimmer, and the photographs do not change.
+- The next game starts awake, with the full time again.
+
+### Screen
+The screen does not turn off during play, where the browser supports the Screen Wake Lock API. Once the timer runs out or the game is exited, the device may turn it off as usual.
 
 ### Letters and words
 Pressing a letter makes a picture pop up whose name starts with that letter in the current language. For example, `Z` shows Earth labelled "Země" in Czech, and `E` shows Earth labelled "Earth" in English.
@@ -182,6 +203,8 @@ Circle, square, triangle, rectangle, star and heart. Each has a simple face.
 - Project-specific checks: every word has a picture and translations, every downloaded photograph is listed in `ASSETS.md`, and `instances.json` is valid with `https://` addresses only.
 - The same checks can be run locally through `npm run` scripts.
 
+**One settings file for own instances:** `public/game.json` holds the title, contact address, words, shapes, reactions, hidden guests and photographs, so that anyone can make their own version without programming. Mistakes in it are skipped and explained on the start screen. [CUSTOMIZE.md](CUSTOMIZE.md) is the guide.
+
 ## 7. Supported browsers
 Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Android and Safari on iOS. Fullscreen may be unavailable on iPhone, and the game must work without it.
 
@@ -192,6 +215,8 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 - [ ] The start screen lists the instances from `instances.json`, and the email link opens a pre-filled message.
 - [ ] The website can be added to the home screen on Android and iOS, and launches without the browser toolbar.
 - [ ] After the first complete load, the game starts and plays without an internet connection.
+- [ ] The screen stays on during play and may turn off once the timer runs out.
+- [ ] Changing a word, picture or photograph needs only `game.json` and the new files.
 - [ ] Random key mashing does not exit the game, except for the limitations listed in sections 2 and 5.
 
 ## 9. Licensing and assets
@@ -212,4 +237,4 @@ Current versions of Chrome, Edge, Firefox and Safari, including Chrome on Androi
 
 ## 10. Open questions
 1. Where will the voice come from: our own recordings or generated speech?
-2. Which contact address will receive requests to add an instance? Probably one on `kuchtik.eu`. It is a single configuration value; until it is set, the **Add your instance** link is hidden.
+2. Which contact address will receive requests to add an instance? Probably one on `kuchtik.eu`. It is `contactEmail` in `game.json`; until it is set, the **Add your instance** link is hidden.

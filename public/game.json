@@ -1,0 +1,175 @@
+{
+  "title": "AdamSmash",
+  "contactEmail": "",
+
+  "pictureFolder": "adamsmash",
+  "emptyLetterPicture": "planet",
+  "sleepPicture": "sleeping-moon",
+  "guests": { "kuchtik": "kuchtik", "buchtik": "buchtik" },
+
+  "textInside": [
+    "earth",
+    "europa",
+    "full-moon",
+    "jupiter",
+    "mars",
+    "neptune",
+    "planet",
+    "pluto",
+    "venus"
+  ],
+
+  "reactions": {
+    "balloon": "fly",
+    "comet": "fly",
+    "kite": "fly",
+    "rocket": "fly",
+    "satellite": "fly",
+    "ufo": "fly",
+
+    "astronaut": "jump",
+    "budgie": "jump",
+    "chess-knight": "jump",
+    "dog": "jump",
+    "fish": "jump",
+    "frog": "jump",
+    "kakariki": "jump",
+    "monkey": "jump",
+    "zebra": "jump",
+
+    "circle": "spin",
+    "galaxy": "spin",
+    "lemon": "spin",
+    "saturn": "spin",
+    "star": "spin",
+    "uranus": "spin"
+  },
+
+  "words": {
+    "cs": {
+      "A": { "astronaut": "Astronaut", "budgie": "Andulka" },
+      "B": { "balloon": "Balón" },
+      "C": { "lemon": "Citron" },
+      "Č": { "stork": "Čáp" },
+      "D": { "satellite": "Družice", "chess-queen": "Dáma" },
+      "E": { "europa": "Europa" },
+      "F": { "camera": "Fotoaparát" },
+      "G": { "galaxy": "Galaxie" },
+      "H": { "star": "Hvězda" },
+      "I": { "igloo": "Iglú" },
+      "J": { "jupiter": "Jupiter" },
+      "K": {
+        "comet": "Kometa",
+        "kakariki": "Kakariki",
+        "chess-king": "Král",
+        "chess-knight": "Koník"
+      },
+      "L": { "lion": "Lev" },
+      "M": { "mars": "Mars", "moon": "Měsíc" },
+      "N": { "neptune": "Neptun" },
+      "O": { "monkey": "Opice" },
+      "P": { "pluto": "Pluto", "planet": "Planeta", "chess-pawn": "Pěšáček" },
+      "Q": {},
+      "R": { "rocket": "Raketa" },
+      "Ř": { "radish": "Ředkvička" },
+      "S": { "sun": "Slunce", "saturn": "Saturn", "chess-bishop": "Střelec" },
+      "Š": { "snail": "Šnek" },
+      "T": { "telescope": "Teleskop" },
+      "U": { "uranus": "Uran" },
+      "Ú": { "full-moon": "Úplněk" },
+      "V": { "venus": "Venuše", "chess-rook": "Věžka" },
+      "W": {},
+      "X": { "xylophone": "Xylofon" },
+      "Y": { "yeti": "Yetti" },
+      "Z": { "earth": "Země" },
+      "Ž": { "frog": "Žába" }
+    },
+    "en": {
+      "A": { "astronaut": "Astronaut" },
+      "B": { "balloon": "Balloon", "budgie": "Budgie", "chess-bishop": "Bishop" },
+      "C": { "comet": "Comet" },
+      "D": { "dog": "Dog" },
+      "E": { "earth": "Earth" },
+      "F": { "fish": "Fish" },
+      "G": { "galaxy": "Galaxy" },
+      "H": { "heart": "Heart" },
+      "I": { "ice-cream": "Ice cream" },
+      "J": { "jupiter": "Jupiter" },
+      "K": {
+        "kite": "Kite",
+        "kakariki": "Kakariki",
+        "chess-king": "King",
+        "chess-knight": "Knight"
+      },
+      "L": { "lion": "Lion" },
+      "M": { "mars": "Mars", "moon": "Moon" },
+      "N": { "neptune": "Neptune" },
+      "O": { "owl": "Owl" },
+      "P": { "pluto": "Pluto", "planet": "Planet", "chess-pawn": "Pawn" },
+      "Q": { "chess-queen": "Queen" },
+      "R": { "rocket": "Rocket", "chess-rook": "Rook" },
+      "S": { "sun": "Sun", "saturn": "Saturn" },
+      "T": { "telescope": "Telescope" },
+      "U": { "ufo": "UFO" },
+      "V": { "venus": "Venus" },
+      "W": { "whale": "Whale" },
+      "X": { "xylophone": "Xylophone" },
+      "Y": { "yeti": "Yeti" },
+      "Z": { "zebra": "Zebra" }
+    }
+  },
+
+  "shapes": {
+    "cs": {
+      "circle": "Kruh",
+      "square": "Čtverec",
+      "triangle": "Trojúhelník",
+      "rectangle": "Obdélník",
+      "star": "Hvězda",
+      "heart": "Srdce"
+    },
+    "en": {
+      "circle": "Circle",
+      "square": "Square",
+      "triangle": "Triangle",
+      "rectangle": "Rectangle",
+      "star": "Star",
+      "heart": "Heart"
+    }
+  },
+
+  "photos": [
+    {
+      "file": "esa-webb/weic2205a.jpg",
+      "focus": "50% 50%",
+      "name": { "cs": "Mlhovina Carina", "en": "Carina Nebula" },
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0",
+      "source": "https://esawebb.org/images/weic2205a/"
+    },
+    {
+      "file": "esa-webb/weic2216b.jpg",
+      "focus": "65% 50%",
+      "name": { "cs": "Pilíře stvoření", "en": "Pillars of Creation" },
+      "credit": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).",
+      "license": "CC BY 4.0",
+      "source": "https://esawebb.org/images/weic2216b/"
+    },
+    {
+      "file": "esa-webb/weic2212a.jpg",
+      "focus": "55% 50%",
+      "name": { "cs": "Mlhovina Tarantule", "en": "Tarantula Nebula" },
+      "credit": "NASA, ESA, CSA, and STScI",
+      "license": "CC BY 4.0",
+      "source": "https://esawebb.org/images/weic2212a/"
+    },
+    {
+      "file": "esa-webb/weic2211a.jpg",
+      "focus": "68% 50%",
+      "name": { "cs": "Galaxie Kolo od vozu", "en": "Cartwheel Galaxy" },
+      "credit": "NASA, ESA, CSA, STScI",
+      "license": "CC BY 4.0",
+      "source": "https://esawebb.org/images/weic2211a/"
+    }
+  ]
+}

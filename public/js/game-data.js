@@ -1,0 +1,204 @@
+// Reads game.json, the one file that people edit to make their own version of the
+// game. Mistakes are reported and skipped, so that one typo does not break everything.
+
+/** @typedef {'cs' | 'en'} Lang */
+/** @typedef {'laugh' | 'jump' | 'spin' | 'fly'} Reaction */
+/** @typedef {{ picture: string, name: string }} Word */
+/**
+ * @typedef {object} Photo
+ * @property {string} file path in assets/backgrounds/
+ * @property {string} focus CSS object-position, what to keep visible on narrow screens
+ * @property {Record<Lang, string>} name
+ * @property {string} credit must stay complete and unchanged, see ASSETS.md
+ * @property {string} license
+ * @property {string} source
+ */
+/**
+ * @typedef {object} GameData
+ * @property {string} title
+ * @property {string} contactEmail
+ * @property {string} pictureFolder
+ * @property {string} emptyLetterPicture shown for letters without any word
+ * @property {string} sleepPicture shown when the timer runs out
+ * @property {Map<string, string>} guests what to type and which picture flies by
+ * @property {Set<string>} textInside round pictures with room for text below the face
+ * @property {Map<string, Reaction>} reactions
+ * @property {Record<Lang, Map<string, Word[]>>} words
+ * @property {Record<Lang, Word[]>} shapes
+ * @property {Photo[]} photos
+ */
+
+/** @type {readonly Lang[]} */
+const LANGS = ['cs', 'en'];
+/** @type {readonly string[]} */
+const REACTIONS = ['laugh', 'jump', 'spin', 'fly'];
+const PICTURE = /^([\w-]+\/)?[\w-]+(\.(svg|png|jpg|webp))?$/;
+const PHOTO = /^([\w-]+\/)*[\w-]+\.(jpg|jpeg|png|webp)$/;
+
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
+function isObject(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * @param {unknown} raw parsed game.json
+ * @returns {{ data: GameData, problems: string[] }}
+ */
+export function readGameData(raw) {
+  /** @type {string[]} */
+  const problems = [];
+  if (!isObject(raw)) problems.push('The file must contain { ... }.');
+  const source = isObject(raw) ? raw : {};
+
+  /** @param {Record<string, unknown>} from @param {string} key @param {string} where */
+  const text = (from, key, where, fallback = '') => {
+    const value = from[key];
+    if (value === undefined) return fallback;
+    if (typeof value === 'string') return value;
+    problems.push(`${where}: "${key}" must be a text in quotes.`);
+    return fallback;
+  };
+
+  /** @param {unknown} value @param {string} where */
+  const object = (value, where) => {
+    if (isObject(value)) return value;
+    if (value !== undefined) problems.push(`${where} must contain { ... }.`);
+    return {};
+  };
+
+  /** @param {unknown} picture @param {string} where @returns {picture is string} */
+  const isPicture = (picture, where) => {
+    if (typeof picture === 'string' && PICTURE.test(picture)) return true;
+    problems.push(`${where}: "${picture}" is not a valid name of a picture.`);
+    return false;
+  };
+
+  /** @param {unknown} value @param {string} where @returns {Word[]} */
+  const words = (value, where) =>
+    Object.entries(object(value, where)).flatMap(([picture, name]) => {
+      if (!isPicture(picture, where)) return [];
+      if (typeof name === 'string' && name.trim()) return [{ picture, name: name.trim() }];
+      problems.push(`${where}: the picture "${picture}" needs a name in quotes.`);
+      return [];
+    });
+
+  /** @param {Lang} lang */
+  const letters = (lang) => {
+    /** @type {Map<string, Word[]>} */
+    const result = new Map();
+    for (const [key, value] of Object.entries(object(object(source.words, 'words')[lang], lang))) {
+      const letter = key.normalize('NFC').toUpperCase();
+      if (/^\p{L}$/u.test(letter)) result.set(letter, words(value, `words, ${lang}, ${letter}`));
+      else problems.push(`words, ${lang}: "${key}" is not one letter.`);
+    }
+    return result;
+  };
+
+  const guests = new Map();
+  for (const [name, picture] of Object.entries(object(source.guests, 'guests'))) {
+    if (!/^[a-z]+$/.test(name)) {
+      problems.push(`guests: "${name}" may contain only the small letters a to z.`);
+    } else if (isPicture(picture, 'guests')) {
+      guests.set(name, picture);
+    }
+  }
+
+  /** @type {Map<string, Reaction>} */
+  const reactions = new Map();
+  for (const [picture, reaction] of Object.entries(object(source.reactions, 'reactions'))) {
+    if (typeof reaction === 'string' && REACTIONS.includes(reaction)) {
+      reactions.set(picture, /** @type {Reaction} */ (reaction));
+    } else {
+      problems.push(`reactions, ${picture}: use one of ${REACTIONS.join(', ')}.`);
+    }
+  }
+
+  /** @param {unknown} value @param {string} where */
+  const list = (value, where) => {
+    if (Array.isArray(value)) return /** @type {unknown[]} */ (value);
+    if (value !== undefined) problems.push(`${where} must contain [ ... ].`);
+    return [];
+  };
+
+  const photos = list(source.photos, 'photos').flatMap((value, index) => {
+    const where = `photos, number ${index + 1}`;
+    const photo = object(value, where);
+    const file = text(photo, 'file', where);
+    const link = text(photo, 'source', where);
+    if (!PHOTO.test(file)) {
+      problems.push(`${where}: "${file}" is not a valid file name.`);
+      return [];
+    }
+    if (link && !/^https:\/\/\S+$/.test(link)) {
+      problems.push(`${where}: "source" must start with https://.`);
+      return [];
+    }
+    const names = object(photo.name, where);
+    const cs = text(names, 'cs', where);
+    const en = text(names, 'en', where);
+    return [
+      {
+        file,
+        focus: text(photo, 'focus', where, '50% 50%'),
+        name: { cs: cs || en, en: en || cs },
+        credit: text(photo, 'credit', where),
+        license: text(photo, 'license', where),
+        source: link,
+      },
+    ];
+  });
+
+  const allWords = { cs: letters('cs'), en: letters('en') };
+  const shapeLists = object(source.shapes, 'shapes');
+  const shapes = {
+    cs: words(shapeLists.cs, 'shapes, cs'),
+    en: words(shapeLists.en, 'shapes, en'),
+  };
+  for (const lang of LANGS) {
+    if (allWords[lang].size === 0) problems.push(`words: the language "${lang}" is missing.`);
+    if (shapes[lang].length === 0) problems.push(`shapes: the language "${lang}" is missing.`);
+  }
+
+  const data = {
+    title: text(source, 'title', 'game.json', 'AdamSmash'),
+    contactEmail: text(source, 'contactEmail', 'game.json'),
+    pictureFolder: text(source, 'pictureFolder', 'game.json', 'adamsmash'),
+    emptyLetterPicture: text(source, 'emptyLetterPicture', 'game.json', 'planet'),
+    sleepPicture: text(source, 'sleepPicture', 'game.json', 'sleeping-moon'),
+    guests,
+    textInside: new Set(
+      list(source.textInside, 'textInside').filter((picture) => isPicture(picture, 'textInside')),
+    ),
+    reactions,
+    words: allWords,
+    shapes,
+    photos,
+  };
+  return { data, problems };
+}
+
+/**
+ * "earth" is an SVG in the default folder; "mine/cat.png" names the folder and type.
+ * @param {string} picture
+ * @param {string} folder
+ */
+export function pictureUrl(picture, folder) {
+  const path = picture.includes('/') ? picture : `${folder}/${picture}`;
+  return `assets/pictures/${/\.\w+$/.test(path) ? path : `${path}.svg`}`;
+}
+
+/** Every picture the game can show. @param {GameData} data */
+export function allPictures(data) {
+  return [
+    ...new Set([
+      data.emptyLetterPicture,
+      data.sleepPicture,
+      'star', // counts the digits
+      ...data.guests.values(),
+      ...LANGS.flatMap((lang) => [
+        ...[...data.words[lang].values()].flat().map((word) => word.picture),
+        ...data.shapes[lang].map((shape) => shape.picture),
+      ]),
+    ]),
+  ];
+}
